@@ -176,12 +176,123 @@ for(const invalid of [{zone:[1,4,8,12]},{cool:[15]},{cols:null},{conversions:[]}
  assert(!validSave({...g,...invalid}))
 }
 `)
+// 2.1 migration and all four super-infection powers
+data.clear()
+run=init()
+run(helpers+`
+setup('super');skip();g.version=3;delete g.x;persist()
+`)
+run=init()
+run(helpers+`
+assert(g.version===4&&g.mode==='super'&&!g.legacy&&validSave(g))
+tap('resume');skip();assert.equal(foes().length,5)
+tap('home');tap('family:1');assert(app.innerHTML.includes('灭霸模式'))
+tap('mode:snap');tap('new');tap('replace')
+assert(canOpenSnap()&&app.innerHTML.includes('data-do="power"'))
+tap('power');tap('close');assert(!lastUse());tap('power');tap('confirmPower')
+assert.equal(g.outcome,'win');assert.equal(lastUse().dead.length,8)
+assert(app.innerHTML.includes('感染者 · 1 号')&&app.innerHTML.includes('健康者 · 2、3、4、5、6、7、8 号'))
+tap('ok');start();Math.random=()=>.999999;tap('power');tap('confirmPower')
+assert.equal(nextSkill(),4);assert(validSave(g));assert.equal(live().length,8);tap('close');tap('home')
+`)
+run=init()
+run(helpers+`
+tap('resume');assert.equal(nextSkill(),4);tile(1);next()
+assert(skillBlock());toExec();hit(2);assert(!g.done)
+execute(true);next();tile(1);next();skip();assert.equal(g.round,3);assert(skillBlock());skip()
+assert.equal(g.round,4);assert(!skillBlock());assert.equal(live().length,7)
+Math.random=()=>.999;tap('power');tap('confirmPower');assert.equal(lastUse().ids.length,3)
+assert.equal(live().length,4);tap('close');assert(validSave(g))
+Math.random=()=>0
+setup('pcr');tile(1);tap('power');tap('confirmPower')
+assert.equal(lastUse().groups.length,4);assert.equal(lastUse().groups[0].num,2)
+assert.deepEqual(g.selected,[1]);assert.equal(nextSkill(),4)
+tap('copytests');assert.equal(g.marks.filter(Boolean).length,4);assert(validSave(g))
+tap('log');tap('copytests');assert.equal(g.marks.filter(Boolean).length,4)
+tile(2);scan();assert(g.done);next();hit(1);assert(!g.done)
+tap('home');tap('testtype:single');start();tile(2);next()
+tap('power');tile(2);tap('cancelpick');assert(!lastUse())
+tap('power');tile(3);tap('confirmPower');assert(modal.innerHTML.includes('3 号，健康者'),JSON.stringify([g,modal.innerHTML]));tap('close')
+assert.equal(nextSkill(),2);skip();assert(!skillBlock());tap('power');tile(3);tap('confirmPower')
+assert(modal.innerHTML.includes('3 号，感染者'));tap('close');tap('home')
+`)
+run=init()
+run(helpers+`
+tap('resume');assert(singleTest()&&g.x.uses.length===2&&validSave(g))
+setup('vaccine')
+tile(11);tap('power');tile(2);tile(3);tile(4);assert.deepEqual(skillPick,[2,3]);tap('confirmPower')
+assert(!modal.innerHTML.includes('感染者'));tap('close');assert(cell(2).includes('已接种')&&cell(3).includes('已接种'))
+assert.deepEqual(g.selected,[11]);tile(11);skip()
+assert(wolf(2)&&!wolf(3)&&wolf(4));assert.equal(g.added,1)
+tap('power');tile(3);assert.equal(skillPick.length,0);tile(5);tile(6);tap('confirmPower');tap('close')
+skip();tap('power');tile(15);tile(16);tap('confirmPower');tap('close')
+assert.equal(vaccinated().length,6);skip();assert(skillBlock());assert(![3,5,6,15,16].some(wolf))
+assert(validSave(g));tap('home')
+`)
+run=init()
+run(helpers+`
+tap('resume');assert.equal(vaccinated().length,6);assert(skillBlock())
+for(let j=0;j<4;j++)skip();toExec();execute(true);next();tile(live()[0])
+assert(!g.outcome&&app.innerHTML.includes('连续零新增'))
+assert(healthy().every(i=>vaccinated().includes(i)));next()
+toExec();for(const i of foes())hit(i);assert.equal(g.outcome,'win')
+setup('remedy');assert(skillBlock());tile(3);tile(4);scan();next();assert(skillBlock());tap('power');assert(!modal.open)
+setup('remedy');tile(1);tile(3);scan();next();assert(!skillBlock())
+let rolls=[.8,.1,.1];Math.random=()=>rolls.shift()??0
+tap('power');tap('confirmPower');tap('close')
+assert.deepEqual(lastUse().cured,[1]);assert.deepEqual(lastUse().dead,[3]);assert(!wolf(1))
+assert(!g.cool.includes(1)&&validSave(g));assert.equal(nextSkill(),3)
+tap('home')
+`)
+run=init()
+run(helpers+`
+tap('resume');assert(!wolf(1));execute(true);next();tile(1)
+assert(wolf(1)&&validSave(g));next();assert(skillBlock());skip();assert.equal(g.round,3)
+setup('remedy');tile(1);tile(2);scan();next();tap('power');tap('confirmPower')
+assert.equal(g.outcome,'win');assert(app.innerHTML.includes('死亡 · 1、2 号'))
+tap('ok')
+tap('family:2');assert(app.innerHTML.includes('狼王'));assert.equal(mode,'dumb')
+const known=[{kind:'scan',ids:[1,2,3,4],num:4}]
+for(let rank=1;rank<=4;rank++){
+ const plan=wolfPlan(rank,[1,2,3,4],[5,6,7,8,9,10,11,12],[],known,2)
+ assert(plan.victim>=5&&plan.victim<=12)
+ assert(plan.from&&sameLine(plan.from,plan.to)&&plan.to!==plan.victim)
+ const used=wolfPlan(rank,[1,2,3,4],[5,6,7,8,9,10,11,12],[1,2,3,4],known,2)
+ assert(!used.from)
+}
+assert(!wolfPlan(2,[1,2,3,4],[5,6,7,8,9],[],[{kind:'scan',ids:[5,6],num:0}],2).from)
+assert(!sameLine(4,5)&&sameLine(1,9)&&sameLine(7,8))
+mode='cunning';start();tile(6);assert.deepEqual(g.night,[5]);next()
+;[1,2,3,4].forEach(tile);scan();tap('copy');tap('saveink');next()
+execute(true);next();tile(6)
+assert(shifted()&&stale(g.marks[0])&&validSave(g))
+assert.equal(g.x.swaps.length,1);assert(!g.wolves.includes(g.x.swaps[0].from))
+assert(!g.log.some(e=>e.text.includes('换到')));tap('home')
+`)
+run=init()
+run(helpers+`
+tap('resume');assert(shifted()&&validSave(g))
+assert(publicStates(g.x.events).includes(maskOf(foes())))
+assert(!validSave({...g,x:{...g.x,swaps:g.x.swaps.concat(g.x.swaps)}}))
+`)
+console.log('OK: snapshots, powers, re-infection, vaccination, lab reports and four wolf AI levels')
 run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t++){
- start()
+ testPref=t%2?'single':'pool';start()
  for(let i=0;!g.outcome;i++){
-  assert(i<85);assert(validSave(g),JSON.stringify(g))
+  assert(i<140,JSON.stringify(g));assert(validSave(g),JSON.stringify(g))
+  if(current().level&&g.phase===1&&i%4===0){
+   assert(publicStates(g.x.events).includes(maskOf(foes())))
+   assert(new Set(g.x.swaps.map(e=>e.slot)).size===g.x.swaps.length)
+  }
+  if(powers[mode]&&!skillBlock()&&t%4!==0){
+   if(singleTest()||mode==='vaccine'){
+    skillPick=live().filter(n=>!vaccinated().includes(n)).slice(0,batchLimit())
+   }
+   usePower();if(modal.open)tap('close');if(g.outcome)break
+   assert(validSave(g),JSON.stringify(g))
+  }
   if(g.done)next()
   else if(!g.phase){
    tile(live()[0]);if(!g.friendly)assert(!g.night.some(wolf))
@@ -191,9 +302,10 @@ for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t+
    live().slice(0,size).forEach(tile);scan();assert(g.done)
    if(canLock()&&t%3===1){zoneDraft=[1,2,3,4];setZone()}
    if(t%25===0){copyScan();if(paint)savePaint()}
-  }else if(t%3===0&&!mandatory())execute(true)
+  // Passing forever is legal with immune survivors. Resume executions to test the endgame.
+  }else if(t%3===0&&!mandatory()&&(mode!=='vaccine'||g.round<8))execute(true)
   else{if(canPurge()&&t%2)activatePurge();tile(t%3===1?live().find(wolf):sample(live()));execute(false)}
  }
  assert(g.outcome==='win'?live().every(i=>!wolf(i)):live().every(wolf));tap('ok')
 }`)
-console.log('OK: migration, modes, scans, marks, saves, endings and 4500 simulated games')
+console.log('OK: migration, modes, scans, marks, saves, endings and 8500 simulated games')

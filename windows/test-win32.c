@@ -30,8 +30,9 @@ F U GetFileAttributesW(S name){
 F int CreateDirectoryW(S p,P sec){assert(has(p,"MistWolfGame"));return 1;}
 F U GetLastError(void){return 183;}
 F P CreateFileW(S p,U a,U b,P c,U d,U e,P f){assert(has(p,".new")&&d==1);return (P)42;}
+extern const unsigned char html[],htmlEnd[],ico[],icoEnd[];
 F int WriteFile(P p,const void*b,U n,U*w,P a){
- assert(n>30000&&n<110000);assert(p==(P)42);assert(!memcmp(b,writes%2?"\0\0\1\0":"<!do",4));*w=n;writes++;return 1;
+ assert(n>30000&&n==(U)(writes%2?icoEnd-ico:htmlEnd-html));assert(p==(P)42);assert(!memcmp(b,writes%2?"\0\0\1\0":"<!do",4));*w=n;writes++;return 1;
 }
 F int MoveFileExW(S p,S d,U flags){assert(flags==9&&has(p,".new"));return 1;}
 F int DeleteFileW(S name){assert(has(name,".lnk")||has(name,".ico")||has(name,"index.html"));removed++;return 1;}
