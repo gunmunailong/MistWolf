@@ -44,8 +44,18 @@ for(const [id,k,n] of [['classic',4,2],['classic',4,3],['classic',4,4],['starter
  targets.forEach((id,j)=>{tile(id);if(j+1<current().min){scan();assert(!g.done)}})
  if(n===current().max){tile(live()[n]);assert.deepEqual(g.selected,targets)}
  scan();assert(g.done);assert.equal(g.lastScan.num,targets.filter(wolf).length);assert(validSave(g))
- next();tile(live().find(wolf));execute(false);assert(!g.done)
- tile(live().find(i=>!wolf(i)));execute(false);assert(g.done)
+ next();const victim=foes()[0];tile(victim);execute(false)
+ if(current().one){
+  assert(g.done);assert.equal(g.verdicts.length,1)
+  if(hidden()){
+   const before=app.innerHTML
+   assert(!before.includes('已处决狼')&&!before.includes('号是狼')&&before.includes('身份保密'))
+   assert(cell(victim).includes('已处决')&&!cell(victim).includes('wolf'))
+   assert(g.log.at(-1).text.includes('身份保密'))
+  }else assert(cell(victim).includes('wolf'))
+ }else{
+  assert(!g.done);tile(healthy()[0]);execute(false);assert(g.done)
+ }
  next();assert.equal(g.round,2)
 }
 tap('mode:classic');tap('friendly:0');start();g.wolves=[1,2,3,4];Math.random=()=>0
@@ -74,11 +84,98 @@ run=init()
 run(`assert.equal(mode,'expert');assert.equal(g.mode,'classic');tap('resume')
 assert.equal(inkText(g.marks[3]),'1–2');assert.deepEqual(g.marks[2].ids,[1,3,7,8]);next()
 tile(1);tap('color:1');tile(6);tap('saveink');assert.deepEqual(g.selected,[1])
-for(const w of [1,2,3,4]){if(w>1)tile(w);tap('kill')}
+tap('kill');assert(g.done);tap('kill');assert.equal(g.verdicts.length,1)
+for(const w of [2,3,4]){next();tile(w);next();live().slice(0,2).forEach(tile);scan();next();tile(w);tap('kill')}
 assert.equal(g.outcome,'win');tap('ok')
 start();g.wolves=[1,2,3,4];for(let i=2;i<=11;i++)g.dead[i]=wolf(i)?'狼':'夜'
-g.dead[11]='';tile(1);next();assert(g.done&&g.phase===1&&validSave(g));next();tap('pass');next()
-tile(1);assert.equal(g.outcome,'lose');tap('ok')`)
+g.dead[11]='';tile(1);next();assert(g.done&&g.phase===1&&validSave(g));next();tap('pass')
+assert(!g.done&&!app.innerHTML.includes('data-do="pass"'));tile(healthy()[0]);tap('kill')
+assert.equal(g.outcome,'lose');tap('ok')`)
+// Preserve 2.0 rules for unfinished games, even if the new mode is compulsory.
+data.clear()
+run=init()
+run(`mode='expert';start();g.version=2;g.friendly=true;g.wolves=[1,2,3,4];delete g.legacy;persist()`)
+run=init()
+run(`assert(g.legacy&&g.friendly&&!mandatory()&&!single()&&!hidden())
+tap('resume');Math.random=()=>.99;tile(1);next();[1,2,3].forEach(tile);scan();next()
+tile(1);execute(false);assert(!g.done);assert(cell(1).includes('wolf'));execute(true);assert(g.done)
+tap('home');tap('mode:expert');tap('new');tap('replace')
+assert(!g.legacy&&!g.friendly&&mandatory()&&single()&&hidden())
+g.wolves=[1,2,3,4];tile(1);next();[1,2,3].forEach(tile);scan();next()
+tap('pass');assert(!g.done);tile(5);execute(false);assert(g.done)
+assert(!cell(5).includes('good')&&cell(5).includes('已处决'))
+tap('log');assert(!modal.innerHTML.includes('号是好人'));tap('close')
+tap('home');tap('family:1');assert.equal(mode,'normal');assert(app.innerHTML.includes('动态清零'))
+tap('new');tap('replace');assert.equal(ids.length,16);assert.equal(g.marks.length,8)
+tap('help');tap('close');tap('guide');tap('close')
+`)
+const helpers=`
+Math.random=()=>0
+const setup=id=>{mode=id;start();g.wolves=[1];tile(1);next()}
+const toExec=()=>{if(!g.done){live().slice(0,current().min).forEach(tile);scan()}next()}
+const skip=()=>{toExec();execute(true);next();tile(live()[0]);if(!g.outcome)next()}
+const hit=i=>{tile(i);execute(false)}
+`
+run(helpers+`
+setup('normal');assert.deepEqual(g.night,[2]);assert.equal(foes().length,1)
+tap('col:3');tap('setcol3:4');tap('row:3');tap('setrow3:2')
+assert.equal(g.cols[3],4);assert.equal(g.rows[3],2)
+;[1,3,4].forEach(tile);scan();assert(!g.done);tile(5);scan()
+tap('copy');tap('color:7');tap('saveink');assert.equal(g.marks[7].at,1);assert.equal(g.marks[7].num,1)
+skip();assert.deepEqual(g.night,[3]);assert.deepEqual(foes(),[1,4])
+assert(stale(g.marks[7])&&validSave(g));assert(app.innerHTML.includes('原数字仅供回顾'))
+tap('color:7');tap('dateink');assert.equal(paint.at,2);tap('cancelink')
+tap('home')`)
+run=init()
+run(helpers+`
+assert(g&&g.round===2&&g.cols[3]===4&&g.marks[7].num===1);tap('resume')
+skip();assert.equal(g.added,0);assert.equal(foes().length,2);assert.equal(healthy().length,11)
+for(let i=0;i<7;i++)skip()
+assert.equal(g.outcome,'lose');assert.equal(g.round,10)
+setup('super');assert.deepEqual(g.cool,[1]);assert.equal(g.added,1)
+for(const n of [3,5,8,13,16]){skip();assert.equal(foes().length,n);assert.equal(g.night.length,0)}
+assert(g.outcome==='lose'&&g.round===6&&app.innerHTML.includes('感染时间线'))
+setup('super');toExec();hit(2);assert(!g.done);execute(true);next();tile(1)
+assert.equal(g.added,0);assert.deepEqual(g.cool,[]);next();skip();assert.equal(foes().length,2)
+setup('super');toExec();hit(1);assert.deepEqual(g.cool,[]);execute(true);next();tile(2)
+assert.equal(g.added,1);next();toExec();hit(2);hit(3);assert.equal(g.outcome,'win')
+setup('purge');toExec();tap('purge');tap('close');assert(canPurge())
+tap('purge');tap('confirmPurge');hit(3);hit(1);assert.equal(mistakes(),1);hit(4);assert(!g.done)
+tap('home')`)
+run=init()
+run(helpers+`tap('resume');assert(purgeOn()&&mistakes()===2&&!canPurge())
+hit(5);assert(g.done&&mistakes()===3);next();tile(2);next();toExec();assert(!canPurge());hit(healthy()[0]);assert(g.done)
+setup('purge');toExec();activatePurge();execute(true);next();tile(1);next();toExec()
+assert(!canPurge()&&!purgeOn());hit(healthy()[0]);assert(g.done)
+setup('city');assert(!connected([3,4,5,6])&&!connected([1,6,11,16]))
+assert(validZone([1,2,6,7,11,15])&&validZone([1,5,9,13,14]))
+assert(!validZone([1,2,3])&&!validZone([1,2,3,4,5,6,7]))
+tile(10);tap('zone');[3,4,5,6].forEach(tile);tap('savezone')
+assert(zoneDraft&&!g.zone.length);tap('cancelzone');assert.deepEqual(g.selected,[10])
+tap('zone');[1,2,3,4].forEach(tile);tap('savezone');assert.equal(g.lockDay,1)
+assert(cell(2).includes('隔离区'));tap('zone');tile(5);tap('cancelzone');assert.equal(g.zone.length,4)
+tap('zone');tap('clearzone');assert(!g.lockDay&&!g.zone.length&&canLock())
+tap('zone');[1,2,3,4].forEach(tile);tap('savezone');tile(11);scan();next();tap('pass');assert(canLock());next();assert(!canLock()&&validSave(g))
+tap('home')`)
+run=init()
+run(helpers+`tap('resume');assert.deepEqual(g.zone,[1,2,3,4]);tile(1)
+assert.deepEqual(foes(),[1,2,3]);assert.deepEqual(g.cool,[2]);next()
+assert(!canLock()&&!g.zone.length);skip();assert(canLock());assert.equal(g.round,3)
+// Place a deterministic ready roster on each side to verify both directions.
+function confined(infected,ready,expect){
+ mode='city';start();g.round=2;g.zone=[1,2,3,4];g.lockDay=1
+ g.wolves=infected.slice();g.cool=infected.filter(i=>!ready.includes(i))
+ tile(1);assert.deepEqual(g.wolves.slice(infected.length),expect);assert.deepEqual(g.cool,ready)
+}
+confined([1,2,3,4],[1,2],[])
+confined([5,6,7,8,9,10,11,12,13,14,15,16],[5,6],[])
+confined([1,2,3,5,6],[1,2,3,5,6],[7,8,4])
+confined([1,5],[1,5],[6,2])
+setup('city');toExec();hit(1);tap('zone');[1,5,6,7].forEach(tile);tap('savezone');assert(validSave(g))
+for(const invalid of [{zone:[1,4,8,12]},{cool:[15]},{cols:null},{conversions:[]},{lockDay:4}]){
+ assert(!validSave({...g,...invalid}))
+}
+`)
 run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t++){
@@ -87,14 +184,16 @@ for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t+
   assert(i<85);assert(validSave(g),JSON.stringify(g))
   if(g.done)next()
   else if(!g.phase){
-   tile(live()[0]);if(!friendly)assert(!g.night.some(wolf))
+   tile(live()[0]);if(!g.friendly)assert(!g.night.some(wolf))
    if(current().one)assert.equal(g.night.length,1)
   }else if(g.phase===1){
    const size=Math.min(live().length,current().min+t%(current().max-current().min+1))
    live().slice(0,size).forEach(tile);scan();assert(g.done)
-  }else if(t%3===0)execute(true)
-  else{tile(t%3===1?live().find(wolf):sample(live()));execute(false)}
+   if(canLock()&&t%3===1){zoneDraft=[1,2,3,4];setZone()}
+   if(t%25===0){copyScan();if(paint)savePaint()}
+  }else if(t%3===0&&!mandatory())execute(true)
+  else{if(canPurge()&&t%2)activatePurge();tile(t%3===1?live().find(wolf):sample(live()));execute(false)}
  }
  assert(g.outcome==='win'?live().every(i=>!wolf(i)):live().every(wolf));tap('ok')
 }`)
-console.log('OK: migration, modes, scans, marks, saves, endings and 2500 simulated games')
+console.log('OK: migration, modes, scans, marks, saves, endings and 4500 simulated games')
