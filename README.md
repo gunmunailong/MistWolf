@@ -4,17 +4,21 @@
 
 一款离线数字推理游戏。选择 12 人狼人或 16 人感染者，在棋盘上查验、标注和处决。每次查验只告诉你这组人中有几个目标。
 
-## 下载试玩 · v2.2.0
+## 下载试玩 · v2.2.1
 
 | 平台 | 下载 | 使用方法 |
 | --- | --- | --- |
-| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.2.0.apk) | 安装后打开，使用系统 WebView |
-| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.2.0-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
+| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.2.1.apk) | 安装后打开，使用系统 WebView |
+| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.2.1-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
 | 浏览器 | [下载单文件网页版](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/index.html) | 保存到本地，用浏览器打开 |
 
 三种版本都可离线游玩，无需注册。下载游戏请直接点击上表，免去下载整个源码包的步骤。
 
 本版已通过 8,500 局模拟对局、安卓包签名与内容校验、Windows 模拟安装测试。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
+
+## 2.2.1 · 疫苗调整
+
+每针只保护下一夜。比如第 1 天接种，第 2 夜有效，天亮后过期。第 2 天可以给同一人打第二针，保护第 3 夜。盾牌数字是累计针数，绿色表示待结算，灰色表示已过期，不透露身份。2.2.0 的疫苗存档按原接种日期和针数套用新规则，已结算的夜晚保持原结果。
 
 ## 2.2 新增 · 移形换影
 
@@ -39,7 +43,7 @@
 | --- | --- | --- |
 | 灭霸模式 | 第一夜前即可发动，此后每 3 轮一次 | 响指随机移除存活者的一半，奇数向下取整，公布每名出局者的身份。第 1 轮发动后第 4 轮可再用 |
 | 做核酸 | 开局选择全员混检或单人核酸 | 混检每 3 轮一次，按存活编号顺序分组，每组最多 4 人。单人检测每天一次。两者都不消耗普通查验，可将结果一键写入空颜色组 |
-| 打疫苗 | 每天一次，每局共 6 剂 | 每次选 1～2 名未接种的存活者。健康者永久免疫，感染者接种无效。盾牌只表示已接种，仍需消灭所有感染者 |
+| 打疫苗 | 每天一次，每局共 6 剂 | 每次选 1～2 名不同的存活者，每人全局最多 2 针。健康者仅在接种后的下一个夜晚免疫，感染者接种无效 |
 | 天才疗法 | 每 2 轮一次，当日查出感染者后进入处决阶段发动 | 作用于本次查验整组。每人独立有 50% 概率死亡，存活的感染者另有 75% 概率恢复健康，可再次感染。所有人同时结算，无人存活判负 |
 
 上述检测、免疫、康复与死亡概率均为虚构游戏规则。
@@ -95,7 +99,7 @@ python3 windows/build.py
 gcc -fshort-wchar -no-pie -o build/test-setup windows/test-win32.c build/win/setup.o build/win/data.o
 ./build/test-setup
 python3 android/build.py ../mistwolf-private
-java android/Verify.java build/MistWolf-2.2.0.apk index.html
+java android/Verify.java build/MistWolf-2.2.1.apk index.html
 ```
 
 Windows 输出在 build/win 下，当前用户安装，优先通过 Edge 打开本地游戏文件，没有检测到 Edge 时交给默认浏览器。再次打开安装包可更新或卸载。安装包没有商业代码签名。测试程序使用模拟的 Win32 调用，发布前仍需在 Windows 验收。

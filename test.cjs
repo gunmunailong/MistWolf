@@ -222,20 +222,36 @@ tap('resume');assert(singleTest()&&g.x.uses.length===2&&validSave(g))
 setup('vaccine')
 tile(11);tap('power');tile(2);tile(3);tile(4);assert.deepEqual(skillPick,[2,3]);tap('confirmPower')
 assert(!modal.innerHTML.includes('感染者'));tap('close');assert(cell(2).includes('已接种')&&cell(3).includes('已接种'))
-assert.deepEqual(g.selected,[11]);tile(11);skip()
-assert(wolf(2)&&!wolf(3)&&wolf(4));assert.equal(g.added,1)
-tap('power');tile(3);assert.equal(skillPick.length,0);tile(5);tile(6);tap('confirmPower');tap('close')
-skip();tap('power');tile(15);tile(16);tap('confirmPower');tap('close')
-assert.equal(vaccinated().length,6);skip();assert(skillBlock());assert(![3,5,6,15,16].some(wolf))
-assert(validSave(g));tap('home')
+assert.deepEqual(g.selected,[11]);tile(11);assert(skillBlock())
+assert(cell(3).includes('1 针 待结算'));toExec();execute(true);next()
+assert(validSave(g)&&cell(3).includes('待结算'));tap('home')
 `)
 run=init()
 run(helpers+`
-tap('resume');assert.equal(vaccinated().length,6);assert(skillBlock())
-for(let j=0;j<4;j++)skip();toExec();execute(true);next();tile(live()[0])
-assert(!g.outcome&&app.innerHTML.includes('连续零新增'))
-assert(healthy().every(i=>vaccinated().includes(i)));next()
-toExec();for(const i of foes())hit(i);assert.equal(g.outcome,'win')
+tap('resume');tile(1);assert(cell(3).includes('1 针 已过期'));next()
+assert(wolf(2)&&!wolf(3)&&wolf(4));assert.equal(g.added,1)
+tap('power');assert(!cell(3).includes('disabled'));tile(3);tile(3);assert.deepEqual(skillPick,[])
+skillPick=[3,3];usePower();assert.equal(dosesUsed(),2);skillPick=[]
+tile(3);tile(5);tap('confirmPower');tap('close')
+assert(cell(3).includes('2 针 待结算'));assert(validSave(g));tap('home')
+`)
+run=init()
+run(helpers+`
+tap('resume');assert.equal(doseCount(3),2);skip()
+assert(!wolf(3)&&!wolf(5));assert(cell(3).includes('2 针 已过期'))
+tap('power');assert(cell(3).includes('disabled'));tile(3);assert.deepEqual(skillPick,[])
+skillPick=[3];usePower();assert.equal(dosesUsed(),4);skillPick=[]
+tile(15);tile(16);tap('confirmPower');tap('close')
+assert.equal(dosesUsed(),6);assert(validSave(g))
+const badShots=JSON.parse(JSON.stringify(g));badShots.x.uses[2].ids=[3,15];assert(!validSave(badShots))
+skip();assert(wolf(3)&&wolf(5)&&!wolf(15)&&!wolf(16));assert(skillBlock())
+badShots.x.uses[2].ids=[15,16];badShots.round=4
+badShots.x.uses.push({...badShots.x.uses[2],at:4,ids:[8]});assert(!validSave(badShots))
+skip();skip();assert.equal(g.outcome,'lose');tap('ok')
+// The old guaranteed strategy must no longer keep an immune survivor.
+setup('vaccine');tile(1);tile(2);scan();tap('power');tile(3);tap('confirmPower');tap('close')
+skip();assert(!wolf(3));skip();assert(wolf(3));skip();skip();skip()
+assert.equal(g.outcome,'lose');tap('ok')
 setup('remedy');assert(skillBlock());tile(3);tile(4);scan();next();assert(skillBlock());tap('power');assert(!modal.open)
 setup('remedy');tile(1);tile(3);scan();next();assert(!skillBlock())
 let rolls=[.8,.1,.1];Math.random=()=>rolls.shift()??0
@@ -288,7 +304,7 @@ for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t+
   }
   if(powers[mode]&&!skillBlock()&&t%4!==0){
    if(singleTest()||mode==='vaccine'){
-    skillPick=live().filter(n=>!vaccinated().includes(n)).slice(0,batchLimit())
+    skillPick=live().filter(n=>doseCount(n)<2).slice(0,batchLimit())
    }
    usePower();if(modal.open)tap('close');if(g.outcome)break
    assert(validSave(g),JSON.stringify(g))
@@ -302,8 +318,7 @@ for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t+
    live().slice(0,size).forEach(tile);scan();assert(g.done)
    if(canLock()&&t%3===1){zoneDraft=[1,2,3,4];setZone()}
    if(t%25===0){copyScan();if(paint)savePaint()}
-  // Passing forever is legal with immune survivors. Resume executions to test the endgame.
-  }else if(t%3===0&&!mandatory()&&(mode!=='vaccine'||g.round<8))execute(true)
+  }else if(t%3===0&&!mandatory())execute(true)
   else{if(canPurge()&&t%2)activatePurge();tile(t%3===1?live().find(wolf):sample(live()));execute(false)}
  }
  assert(g.outcome==='win'?live().every(i=>!wolf(i)):live().every(wolf));tap('ok')
