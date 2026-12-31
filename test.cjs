@@ -316,7 +316,7 @@ gesture(1,16);assert.equal(seatOrder()[0],1)
 g.rows[0]=0;g.cols[1]=2
 g.marks[1]={ids:[1,2],num:1,hi:2,at:1}
 g.marks[2]={ids:[1,3],num:0,hi:null,at:1}
-tap('drag');assert(allowDrag);assert(app.innerHTML.includes('canDrag'))
+tap('home');tap('settings');tap('pref:drag');tap('close');tap('resume');assert(allowDrag);assert(app.innerHTML.includes('canDrag'))
 assert(app.innerHTML.includes('data-do="scan"')&&app.innerHTML.includes('data-do="color:1"'))
 checkEnglish(app.innerHTML)
 const unchanged=()=>JSON.stringify({...g,layout:null})
@@ -370,7 +370,7 @@ while(!g.outcome){assert(g.round<14&&g.phase===1);skip()}
 assert(app.innerHTML.includes('Actual role · Wolf'));tap('ok')
 setup('vaccine');tap('power');tile(7);swapSeats(7,5);assert.deepEqual(skillPick,[7]);tap('confirmPower');tap('close')
 swapSeats(7,4);assert(cell(7).includes('1 针 待结算'))
-tap('drag');assert(!allowDrag);swapSeats(7,1);assert.equal(seatOrder()[3],7)
+tap('home');tap('settings');tap('pref:drag');tap('close');tap('resume');assert(!allowDrag);swapSeats(7,1);assert.equal(seatOrder()[3],7)
 setup('super');togglePack()
 for(let n=16;n>=1;n--){
  for(let id=1;id<=16;id++)g.dead[id]=id>n?'夜':''
@@ -380,7 +380,100 @@ for(let n=16;n>=1;n--){
 `)
 console.log('OK: bilingual rules, layouts, drag, saves, private decisions and postgame timeline')
 data.clear()
+// Settings, public counter updates and privacy
+data.clear();run=init()
+run(helpers+`
+assert(!app.innerHTML.includes('data-do="lang:en"'))
+tap('settings');assert(modal.innerHTML.includes('手动棋盘换位'));tap('lang:en')
+assert(modal.innerHTML.includes('Settings'))
+tap('pref:collect');tap('pref:motion');tap('pref:warnings');tap('close')
+mode='starter';friendly=false;start()
+assert.equal(layoutMode(),'compact');assert(!prefs.motion&&!prefs.warnings)
+tap('home');tap('settings');tap('wipe');tap('close');assert(g)
+tap('settings');tap('resetPrefs');tap('restorePrefs')
+assert(g&&!english&&prefs.motion&&prefs.warnings&&!prefs.collect)
+tap('wipe');tap('wipeConfirmed');assert(!g&&!localStorage.getItem(key));tap('close')
+mode='easy';friendly=false;start();tile(1);next()
+;[1,2,3,5].forEach(tile);scan();next()
+g.marks[0]={ids:[1,2,3],num:2,hi:3}
+g.marks[1]={ids:[1,3],num:0,hi:1}
+g.marks[2]={ids:[1,2],num:null,hi:null}
+g.marks[3]={ids:[1,2],num:0,hi:null}
+g.rows[0]=3
+hit(1)
+assert.equal(inkText(g.marks[0]),'1–2');assert.equal(inkText(g.marks[1]),'0')
+assert.equal(g.rows[0],2);assert.equal(g.marks[2].num,null)
+assert.equal(g.marks[3].num,0);assert(document.querySelector('#msg').textContent.includes('矛盾'))
+assert(app.innerHTML.includes('−1'));assert.equal(g.lastScan.num,3)
+tap('copy');assert.equal(paint.num,2);tap('cancelink')
+prefs.decrease=false;hit(2);assert.equal(g.rows[0],2);prefs.decrease=true
+mode='classic';start();tile(1);next();toExec();g.rows[0]=4;hit(1);assert.equal(g.rows[0],4)
+tap('copy');assert.equal(paint.num,g.lastScan.num);tap('cancelink')
+setup('super')
+tap('setrow0:2');tap('setcol0:1');toExec();hit(1)
+assert.equal(g.cols[0],0);assert.equal(g.rows[0],1)
+setup('super');tap('setrow0:2');g.marks[0]={ids:[1,2],num:2,at:1};skip()
+prefs.warnings=false;toExec();hit(1);assert.equal(g.rows[0],2);assert.equal(g.marks[0].num,2)
+prefs.warnings=true;setup('snap');tap('setrow0:2');tap('setcol0:1')
+g.marks[0]={ids:[1,2],num:2,at:1};tap('power');tap('confirmPower')
+assert.equal(g.rows[0],0);assert.equal(g.cols[0],0);assert.equal(g.marks[0].num,0);tap('ok')
+setup('remedy');tile(1);tile(3);scan();next()
+g.marks[0]={ids:[1,3],num:1,at:1};tap('power');tap('confirmPower')
+assert.equal(g.marks[0].num,1);tap('close');tap('home');tap('settings');tap('wipe');tap('wipeConfirmed');tap('close')
+tap('family:3');assert.equal(mode,'cHard')
+tap('mode:cCustom');tap('custom');tap('less:0');tap('more:2');tap('brain:2');tap('setVote')
+assert.deepEqual(customVote,[5,4,3,2])
+tap('new');assert.deepEqual(g.council.config,customVote)
+assert(validSave(g));assert.equal(live().length,16)
+assert.equal(tally([1,0,0,1],2).out,0);assert(tally([1,0,0,1],2).tied)
+assert.equal(tally([1,2,2,1],0).out,1)
+assert.equal(tally([0,2,2,0],2).out,0)
+assert.equal(tally([0,0,0]).tied,false);assert.equal(tally([0,0,0]).out,0)
+mode='cKing';start();tile(1);next();toExec()
+assert(!app.innerHTML.includes('data-do="kill"'));assert(!app.innerHTML.includes('data-do="pass"'))
+const prior=JSON.stringify(g)
+execute(false);execute(true);confirmVote();assert.equal(JSON.stringify(g),prior)
+tile(2);tap('appoint');tile(1);assert.equal(g.council.delegate,1)
+tap('revoke');assert(!g.council.delegate);tap('appoint');tile(3)
+assert.deepEqual(g.selected,[2]);assert(validSave(g));tap('home')
+`)
 run=init()
+run(helpers+`
+tap('resume');assert.deepEqual(g.selected,[2]);assert.equal(g.council.delegate,3)
+assert(!app.innerHTML.includes('狼王威胁排名'));tap('vote')
+assert(g.done&&validSave(g));assert.equal(voteDay().ballots[0],2);assert.equal(voteDay().rep,3)
+assert.equal(tally(voteDay().ballots,3).sums.reduce((a,b)=>a+b),34)
+const voted=JSON.stringify(g);tap('vote');assert.equal(JSON.stringify(g),voted)
+tap('roll');assert(modal.innerHTML.includes('×1.5'));assert(!modal.innerHTML.includes('贤者'));tap('close')
+for(const change of [d=>d.ballots[1]=1,d=>d.ballots[2]=99,d=>d.rep=20,d=>d.scan.num=99,d=>d.kind=-1]){
+ const clone=JSON.parse(voted);change(clone.council.days[0]);assert(!validSave(clone))
+}
+next();tile(live()[0]);next();toExec()
+assert(!app.innerHTML.includes('data-do="appoint"'))
+tap('appoint');assert(!assigning)
+tap('abstain');tap('vote');assert.equal(voteDay().ballots[0],0)
+next();tile(live()[0]);next();toExec()
+assert(app.innerHTML.includes('data-do="appoint"'))
+const c=g.council,seen=publicDays(c.days)
+assert(seen.every(d=>!('ranks' in d)&&!('ratings' in d)))
+const decide=()=>npcVotes(live(),foes(),publicDays(c.days),c.config[3],c.roles,g.wolves)
+const votes=decide()
+tile(live()[0]);g.rows[0]=2;g.marks[0]={ids:[1],num:0}
+assert.deepEqual(decide(),votes)
+while(!g.outcome){
+ assert(validSave(g));assert(g.round<=12)
+ if(g.done)next()
+ else if(!g.phase)tile(live()[0])
+ else if(g.phase===1)toExec()
+ else{tap('abstain');if(!c.abstain)tile(live()[0]);tap('vote')}
+}
+assert(app.innerHTML.includes('角色揭晓')&&app.innerHTML.includes('狼王威胁排名'))
+assert(app.innerHTML.includes('逐人投票与排行'));tap('ok')
+`)
+console.log('OK: settings, note privacy, changing roles, elections, delegation, ties and roll call')
+
+
+data.clear();run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t++){
  testPref=t%2?'single':'pool';start()
@@ -406,9 +499,13 @@ for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t+
    live().slice(0,size).forEach(tile);scan();assert(g.done)
    if(canLock()&&t%3===1){zoneDraft=[1,2,3,4];setZone()}
    if(t%25===0){copyScan();if(paint)savePaint()}
+  }else if(isCouncil()){
+   if(t%2===0){tap('appoint');if(assigning)tile(sample(live()))}
+   if(t%3)tile(sample(live()));else tap('abstain')
+   tap('vote');assert(g.done)
   }else if(t%3===0&&!mandatory())execute(true)
   else{if(canPurge()&&t%2)activatePurge();tile(t%3===1?live().find(wolf):sample(live()));execute(false)}
  }
  assert(g.outcome==='win'?live().every(i=>!wolf(i)):live().every(wolf));tap('ok')
 }`)
-console.log('OK: migration, modes, scans, marks, saves, endings and 8500 simulated games')
+console.log('OK: migration, modes, scans, marks, saves, endings and 11500 simulated games')

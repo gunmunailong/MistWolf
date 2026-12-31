@@ -2,29 +2,57 @@
 
 # 雾夜狼踪 · MistWolf
 
-一款离线数字推理游戏。选择 12 人狼人或 16 人感染者，在棋盘上查验、标注和处决。每次查验只告诉你这组人中有几个目标。
+一款离线数字推理游戏。选择 12 人狼人、16 人感染者或 16 人投票模式，在棋盘上查验、标注和处决。每次查验只告诉你这组人中有几个目标。
 
-## 下载试玩 · v2.3.1
+## 下载试玩 · v2.4.0
 
 | 平台 | 下载 | 使用方法 |
 | --- | --- | --- |
-| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.3.1.apk) | 安装后打开，使用系统 WebView |
-| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.3.1-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
+| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.4.0.apk) | 安装后打开，使用系统 WebView |
+| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.4.0-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
 | 浏览器 | [下载单文件网页版](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/index.html) | 保存到本地，用浏览器打开 |
 
 三种版本都可离线游玩，无需注册。下载游戏请直接点击上表，免去下载整个源码包的步骤。
 
-本版已通过 8,500 局模拟对局、安卓包签名与内容校验、Windows 模拟安装测试。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
+本版已通过 11,500 局回归模拟、5,000 局投票平衡模拟、安卓包签名与内容校验、Windows 模拟安装测试。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
 
-## 2.3.1 · 棋盘整理、语言与决策链复盘
+## 2.4.0 · 全过程人民民主
 
-主菜单左上角可切换中文和英文，选择会保存在本机。对局中可以先回到主菜单切换，再继续游戏。新旧对局的记录均按当前语言显示。
+主菜单选择「民主」。16 个编号中有 4 只狼，你在棋盘外指挥查验和参与投票。狼全部出局获胜，好人全部出局失败。
 
-Use the top-left language switch on the main menu to select English. Turn on **Drag seats** above the board to drag one tile onto another. Taps still select targets. **Auto-fit** gathers living seats. **Expand** restores the full grid. **Reset** restores numerical order. Open **Decision timeline** at the end to review actions and hidden roles.
+1. 每晚狼群袭击一名好人，天亮只公布编号。
+2. 白天选择 4 名存活者，所有人获知这组狼的数量。存活不足 4 人跳过查验。
+3. 进入投票阶段，点编号或「弃票」，再点「确认投票」。你有 1.5 票，每名存活角色有 1 票，角色不能自投。所有人同时投票，提交后公开逐人去向。弃票合并为一个选项，弃票领先或最高票并列时无人出局。票决只公布编号。
+4. 首日即可指定一名「先进代表」，可以改选或撤回。确认投票时生效，当日该角色有 1.5 票，弃票同样加权。狼也能成为代表。使用后隔一天才能再次指定。
+5. 「投票记录」中横滑查看各轮票型，金色表示加权，破折号表示当时已出局。点击各轮查看排名。局后展开决策链，查看贤者的最高嫌疑对象、狼队方案、狼王的威胁排名和角色推测，以及代表加权是否改变了结果。
+
+| 难度 | 贤者 | 蠢民 | 刁民 | 狼队 | 模拟好人胜率 |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 简单 | 6 | 4 | 2 | 笨狼 | 93.9% |
+| 普通 | 3 | 6 | 3 | 普通狼 | 75.1% |
+| 困难 | 7 | 4 | 1 | 聪明狼 | 59.9% |
+| 专家 | 5 | 5 | 2 | 聪明狼 | 37.3% |
+| 地狱 | 6 | 4 | 2 | 狼王 | 23.1% |
+
+选择「自定义」再点「配置」，可以自由分配 12 名好人并选择狼队脚本。
+
+- 贤者从符合查验结果、夜亡信息和自身身份的可能狼位估计嫌疑，最高值低于 35% 则弃票。蠢民随机投票，刁民偏投低嫌疑者，两者各有 10% 弃票概率。
+- 笨狼随机袭击。普通狼优先袭击低嫌疑或受查验的好人。两档均随机投票或弃票。聪明狼还会关注历任代表，并决定集票或集体弃票。
+- 狼王根据历次公开投票、狼队身份及代表记录估计好人类型。首夜随机袭击，以后优先袭击高威胁者。投票时以 12 组预测票型比较集票、弃票、分票和牺牲高嫌疑队友等可行方案。推测权重是启发式估计，可能判错。狼王不读取好人脚本、私人笔记或玩家本轮选票。
+- 表中数据来自固定随机种子、每档 1,000 局的模拟。模拟玩家在 12 个候选查验组中选择能较好区分狼位的一组，结合公开线索和连续两轮同票者投票，低于 35% 则弃票，奇数轮给低嫌疑目标加权。真人成绩会随策略变化。可用 `node balance.cjs 1000` 复现。
+
+## 设置、标注与棋盘
+
+主菜单左上角齿轮内可以选择语言、手动换位、自动收纳出局者、自动递减、过期提醒和动画。设置保存在当前设备。恢复默认设置不会删除对局，清除存档需再次确认。自动收纳在新局生效，进行中的对局仍可手动整理。
+
+公开处决狼或感染者、响指公开清除感染者时，所有涉及的有效行、列、颜色组同时扣减。范围上下限各减相应数量，最低为零，两端相同即合并为确数。与已有数字冲突时提示核对。纯色、已过期线索、身份未公开的出局均不扣减。关闭过期提醒只隐藏提示。原始查验记录始终保留在本局日志中。旧存档若没有行列记录日期，在感染者和移形换影模式中需重新标记后才参与扣减。
+
+Open **Settings** with the gear at the top left. Choose English, enable dragging or auto-fit, and adjust clue counters, stale warnings and motion. Use **Vote** to play the 16-seat election. Scan four seats, then vote or abstain. Abstentions compete with candidates, and ties spare everyone. Your ballot weighs 1.5. A delegate also gets 1.5 for one day. See **Roll call** for public ballots and **Decision timeline** for hidden roles and strategies after the game.
+
 
 | 棋盘操作 | 效果 |
 | --- | --- |
-| 手动换位 | 默认关闭，开关状态保存在本机。打开后直接在主棋盘上拖动两格交换位置，松手即保存。轻点格子照常操作，拖到棋盘外则取消 |
+| 手动换位 | 默认关闭，在设置中开启。打开后直接在主棋盘上拖动两格交换位置，松手即保存。轻点格子照常操作，拖到棋盘外则取消 |
 | 自动整理 | 按存活人数自动排布，点「已出局」查看死者。再次点「展开棋盘」恢复完整棋盘，保留手动顺序 |
 | 还原 | 手动调整后出现，点击可恢复原始编号顺序。标注和已选目标不变 |
 
@@ -99,10 +127,10 @@ Use the top-left language switch on the main menu to select English. Turn on **D
 
 ## 标注与存档
 
-- 查验、处决阶段可记笔记，点「结束阶段」推进。存活人数不足最低查验要求时自动跳过查验。
+- 查验、投票和处决阶段可记笔记，点「结束阶段」推进。存活人数不足最低查验要求时自动跳过查验。
 - 12 人棋盘有 6 个颜色组，16 人棋盘有 8 个。每组可涂 1～4 格，可重叠，能填确数或范围。行末可以记数，16 人还可在列底记数。
 - 「标记本次」带入查验结果。点已用颜色再点空颜色，可复制出一组。感染者和移形换影用 R 标出记录轮次，星号提示之后可能有身份变化，原数字保留。编辑时可点「记为本轮」更新日期。
-- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1 和 2.3.0 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
+- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1、2.3.0 和 2.3.1 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
 
 全部对局数据只保存在本地。标题采用 Noto Serif CJK SC 子集，字体许可见 HTML 文件末尾。
 
@@ -117,7 +145,7 @@ python3 windows/build.py
 gcc -fshort-wchar -no-pie -o build/test-setup windows/test-win32.c build/win/setup.o build/win/data.o
 ./build/test-setup
 python3 android/build.py ../mistwolf-private
-java android/Verify.java build/MistWolf-2.3.1.apk index.html
+java android/Verify.java build/MistWolf-2.4.0.apk index.html
 ```
 
 Windows 输出在 build/win 下，当前用户安装，优先通过 Edge 打开本地游戏文件，没有检测到 Edge 时交给默认浏览器。再次打开安装包可更新或卸载。安装包没有商业代码签名。测试程序使用模拟的 Win32 调用，发布前仍需在 Windows 验收。

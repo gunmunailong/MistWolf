@@ -95,7 +95,7 @@ def manifest():
  act=elem('activity',{'name':PKG+'.MainActivity','exported':(18,N)},filters)
  app=elem('application',{'theme':(1,0x0103022e),'icon':(1,0x7f010000),'label':NAME,'allowBackup':(18,0)},act)
  sdk=elem('uses-sdk',{'minSdkVersion':(16,26),'targetSdkVersion':(16,34)})
- tree=elem('manifest',{'package':PKG,'versionCode':(16,8),'versionName':'2.3.1'},sdk+app)
+ tree=elem('manifest',{'package':PKG,'versionCode':(16,9),'versionName':'2.4.0'},sdk+app)
  return chunk(3,b'',pool(names)+chunk(0x180,b'',u(*attrs.values()))+node(0x100,u(pre,ns))+tree+node(0x101,u(pre,ns)))
 def arsc():
  types=pool(['drawable']);keys=pool(['wolf'])
@@ -143,5 +143,5 @@ def build(folder):
    if n:info.extra=h(0xcafe,n)+bytes(n)
    z.writestr(info,payload)
  OUT.mkdir(exist_ok=True)
- dest=OUT/'MistWolf-2.3.1.apk';dest.write_bytes(signed(b.getvalue(),key,cert));print(dest)
+ dest=OUT/'MistWolf-2.4.0.apk';dest.write_bytes(signed(b.getvalue(),key,cert));print(dest)
 if __name__=='__main__':build(sys.argv[1])
