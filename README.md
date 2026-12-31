@@ -4,31 +4,31 @@
 
 一款离线数字推理游戏。选择 12 人狼人或 16 人感染者，在棋盘上查验、标注和处决。每次查验只告诉你这组人中有几个目标。
 
-## 下载试玩 · v2.3.0
+## 下载试玩 · v2.3.1
 
 | 平台 | 下载 | 使用方法 |
 | --- | --- | --- |
-| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.3.0.apk) | 安装后打开，使用系统 WebView |
-| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.3.0-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
+| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.3.1.apk) | 安装后打开，使用系统 WebView |
+| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.3.1-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
 | 浏览器 | [下载单文件网页版](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/index.html) | 保存到本地，用浏览器打开 |
 
 三种版本都可离线游玩，无需注册。下载游戏请直接点击上表，免去下载整个源码包的步骤。
 
 本版已通过 8,500 局模拟对局、安卓包签名与内容校验、Windows 模拟安装测试。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
 
-## 2.3.0 · 棋盘整理、语言与决策链复盘
+## 2.3.1 · 棋盘整理、语言与决策链复盘
 
 主菜单左上角可切换中文和英文，选择会保存在本机。对局中可以先回到主菜单切换，再继续游戏。新旧对局的记录均按当前语言显示。
 
-Use the top-left language switch on the main menu to select English. Your preference stays on this device. Choose **Compact** to group living seats, or **Arrange** to drag seats or tap two slots and lock a custom layout. Open **Decision timeline** at the end to review actions and hidden roles.
+Use the top-left language switch on the main menu to select English. Turn on **Drag seats** above the board to drag one tile onto another. Taps still select targets. **Auto-fit** gathers living seats. **Expand** restores the full grid. **Reset** restores numerical order. Open **Decision timeline** at the end to review actions and hidden roles.
 
-| 棋盘 | 操作 |
+| 棋盘操作 | 效果 |
 | --- | --- |
-| 原棋盘 | 编号位置固定，显示行列笔记。可随时切回，保留已锁定的自定义排列 |
-| 紧凑 | 按存活人数自动排布，点开「已出局」查看死者。夜亡和保密处决仍按各模式规则隐藏身份 |
-| 自由排列 | 拖动或依次点击两格可交换位置，也能移入空位。「靠拢」将存活者移到前面，「按编号」恢复原顺序。「锁定布局」保存到本局，「取消」放弃本次调整 |
+| 手动换位 | 默认关闭，开关状态保存在本机。打开后直接在主棋盘上拖动两格交换位置，松手即保存。轻点格子照常操作，拖到棋盘外则取消 |
+| 自动整理 | 按存活人数自动排布，点「已出局」查看死者。再次点「展开棋盘」恢复完整棋盘，保留手动顺序 |
+| 还原 | 手动调整后出现，点击可恢复原始编号顺序。标注和已选目标不变 |
 
-位置变化只影响显示。查验、处决、颜色、接种和历史记录始终跟随编号。封城与换位按原始棋盘计算，涂色和选择封城区时临时切回原棋盘。调整布局不消耗行动。
+拖动不消耗行动，颜色、接种、隔离标记和已选目标跟随编号，涂色时也可以拖动。行列数字始终对应原始编号，手动排列后标有「原行」「原列」。自动整理时，已填的行列数字显示在棋盘下方，点开可核对成员。选择封城区时临时恢复原棋盘并暂停拖动。狼人换位和封城均按原始位置计算。
 
 结算后展开「决策链复盘」，按回合查看夜袭或传播路径、查验时的真实目标、技能、处决与放弃。绿色文字在局后才会出现。移形换影显示脚本当时的选择依据，狼王还会显示比较的方案数、选中方案和次选评分。评分用于比较脚本方案，越低越好，不代表胜率。复盘只记录已发生的行动，不推测玩家动机。
 
@@ -102,7 +102,7 @@ Use the top-left language switch on the main menu to select English. Your prefer
 - 查验、处决阶段可记笔记，点「结束阶段」推进。存活人数不足最低查验要求时自动跳过查验。
 - 12 人棋盘有 6 个颜色组，16 人棋盘有 8 个。每组可涂 1～4 格，可重叠，能填确数或范围。行末可以记数，16 人还可在列底记数。
 - 「标记本次」带入查验结果。点已用颜色再点空颜色，可复制出一组。感染者和移形换影用 R 标出记录轮次，星号提示之后可能有身份变化，原数字保留。编辑时可点「记为本轮」更新日期。
-- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0 和 2.2.1 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
+- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1 和 2.3.0 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
 
 全部对局数据只保存在本地。标题采用 Noto Serif CJK SC 子集，字体许可见 HTML 文件末尾。
 
@@ -117,7 +117,7 @@ python3 windows/build.py
 gcc -fshort-wchar -no-pie -o build/test-setup windows/test-win32.c build/win/setup.o build/win/data.o
 ./build/test-setup
 python3 android/build.py ../mistwolf-private
-java android/Verify.java build/MistWolf-2.3.0.apk index.html
+java android/Verify.java build/MistWolf-2.3.1.apk index.html
 ```
 
 Windows 输出在 build/win 下，当前用户安装，优先通过 Edge 打开本地游戏文件，没有检测到 Edge 时交给默认浏览器。再次打开安装包可更新或卸载。安装包没有商业代码签名。测试程序使用模拟的 Win32 调用，发布前仍需在 Windows 验收。
