@@ -292,6 +292,62 @@ assert(publicStates(g.x.events).includes(maskOf(foes())))
 assert(!validSave({...g,x:{...g.x,swaps:g.x.swaps.concat(g.x.swaps)}}))
 `)
 console.log('OK: snapshots, powers, re-infection, vaccination, lab reports and four wolf AI levels')
+// Layout edits never alter the IDs used for scans, skills, swaps or saved clues.
+data.clear();run=init()
+run(helpers+`
+tap('lang:en');assert(app.innerHTML.includes('MistWolf'))
+const checkEnglish=html=>assert(!/[一-龥]/.test(html.replace(/中文/g,'')),html.match(/.{0,12}[一-龥]+.{0,12}/g)?.join(','))
+for(const m of Object.keys(modes)){
+ tap('mode:'+m);checkEnglish(app.innerHTML);tap('help');checkEnglish(modal.innerHTML);tap('close')
+}
+tap('guide');checkEnglish(modal.innerHTML);tap('close')
+setup('city');tile(1);tile(2)
+tap('layout:compact');checkEnglish(app.innerHTML);tap('arrange');tap('slot:0');tap('slot:15')
+assert.equal(draft[15],1);tap('cancelOrder');assert.equal(layoutMode(),'compact')
+tap('arrange')
+const slot=k=>({closest(){return this},dataset:{do:'slot:'+k},classList:{add(){},remove(){}},style:{}})
+const event={pointerId:3,button:0,clientX:10,clientY:10,target:slot(0)}
+document.elementFromPoint=()=>slot(15)
+document.pointerdown(event);document.pointermove({...event,clientX:150});document.pointerup({...event,type:'pointerup'})
+assert.equal(draft[15],1);assert.equal(source,null)
+tap('saveOrder');assert(validSave(g));assert.deepEqual(g.selected,[1,2]);assert.equal(seatOrder()[15],1)
+assert(!validSave({...g,layout:{mode:'custom',order:ids.map(()=>1)}}))
+assert(!validSave({...g,layout:{mode:'custom'}}))
+assert(!validSave({...g,log:[{...g.log[0],reveal:['<img>','invalid']}]}))
+tap('zone');assert(app.innerHTML.includes('Using original grid'))
+;[1,2,3,4].forEach(tile);tap('savezone');assert.deepEqual(g.zone,[1,2,3,4])
+tap('scan');assert.equal(g.lastScan.num,2);tap('copy');tap('saveink')
+assert.deepEqual(g.marks[0].ids,[1,2]);tap('home')
+`)
+run=init()
+run(helpers+`
+assert(english);tap('resume');assert.equal(layoutMode(),'custom');assert.equal(seatOrder()[15],1)
+assert(!replay());tap('log');assert(!modal.innerHTML.includes('Infected at scan'));tap('close')
+next();hit(1);hit(2);assert(g.outcome==='win')
+assert(app.innerHTML.includes('Decision timeline')&&app.innerHTML.includes('Infected at scan · 1, 2'))
+assert(!/[一-龥]/.test(app.innerHTML))
+tap('ok');tap('lang:zh');assert(!english)
+mode='alpha';start();tile(1);next();skip()
+assert(g.log.some(e=>e.reveal?.[0].includes('狼王比较')))
+tap('log');assert(!modal.innerHTML.includes('狼王比较'));tap('close')
+while(!g.outcome){assert(g.round<14&&g.phase===1);skip()}
+assert(app.innerHTML.includes('决策链复盘')&&app.innerHTML.includes('次选'))
+tap('ok')
+mode='classic';friendly=false;start();tile(1);next();toExec();hit(1)
+assert(g.log.at(-1).reveal[0].includes('真实身份'));tap('log')
+assert(!modal.innerHTML.includes('真实身份'));tap('close');tap('home');tap('lang:en');tap('resume')
+next();tile(live()[0]);next()
+while(!g.outcome){assert(g.round<14&&g.phase===1);skip()}
+assert(app.innerHTML.includes('Actual role · Wolf'));tap('ok')
+setup('super');switchLayout('compact')
+for(let n=16;n>=1;n--){
+ for(let id=1;id<=16;id++)g.dead[id]=id>n?'夜':''
+ const tiles=boardView().split('<details')[0].match(/data-do="tile:[0-9]+"/g)
+ assert.equal(new Set(tiles).size,n)
+}
+`)
+console.log('OK: bilingual rules, layouts, drag, saves, private decisions and postgame timeline')
+data.clear()
 run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t++){
