@@ -501,6 +501,45 @@ console.log('OK: settings, note privacy, changing roles, elections, delegation, 
 
 
 data.clear();run=init()
+run(`
+const empty=()=>Array(17).fill(null)
+const b1=empty(),b2=empty()
+b1[1]=b1[2]=b1[5]=6;b1[3]=5;b2[1]=b2[2]=7;b2[3]=5
+const revealed=[{victim:16,ballots:b1,expelled:6,side:'好人'},{victim:15,ballots:b2,expelled:5,side:'狼'}]
+const signal=voteSignals(revealed,[1,2,3,4])
+assert(signal.history[3]<0&&signal.history[1]>0&&signal.bloc[1]===signal.bloc[2]&&signal.bloc[1]>0)
+assert(sageScore(4,1,.4,signal)>.4&&sageScore(4,3,.4,signal)<.4)
+assert.equal(sageScore(4,1,0,signal),0);assert.equal(sageScore(4,3,1,signal),1)
+const packs=possiblePacks(revealed,[1,2,3,4,7,8,9,10,11,12,13,14])
+assert(packs.length&&packs.every(m=>(m&seat(5))&&!(m&maskOf([6,15,16]))))
+mode='cCustom';customVote=[12,0,0,1];start();tile(1)
+assert(publicCouncil()&&!hidden()&&app.innerHTML.includes('夜亡·好人'))
+assert(rollTable().includes('好人')&&!rollTable().includes('贤者'))
+next();g.wolves.forEach(tile);scan();next()
+const w=Math.min(...g.wolves);g.rows.fill(2);g.cols.fill(2)
+g.marks[0]={ids:g.wolves.slice(),num:4,at:1}
+const random=Math.random;Math.random=()=>0
+tile(w);confirmVote();Math.random=random
+const d=voteDay()
+assert.equal(d.side,'狼');assert.equal(d.expelled,w)
+assert.equal(g.marks[0].num,3);assert.equal(g.rows[Math.floor((w-1)/4)],1)
+assert.equal(g.cols[(w-1)%4],1);assert.equal(copyCount(g.lastScan),3)
+assert(validSave(g));assert(rollTable().includes('sideTag bad')&&!rollTable().includes('贤者'))
+for(const patch of [{side:'好人'},{expelled:0},{side:null}]){
+ const s=JSON.parse(JSON.stringify(g));Object.assign(s.council.days[0],patch);assert(!validSave(s))
+}
+assert(!Object.keys(publicDays([d])[0]).some(k=>['roles','ratings','ranks','kind'].includes(k)))
+next();tile(live()[0]);assert(validSave(g));tap('home')
+mode='cHard';start()
+const old=privateVotePresets.cHard
+g.council=newCouncil(old,g.wolves);delete g.council.open
+assert(hidden());tile(1);next();live().slice(0,4).forEach(tile);scan();next()
+tap('abstain');tap('vote')
+assert(validSave(g)&&!voteDay().side&&!rollTable().includes('sideTag'))
+`)
+console.log('OK: public factions, constrained packs, independent sage analysis, note updates, private 2.4 saves')
+
+data.clear();run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t++){
  testPref=t%2?'single':'pool';start()

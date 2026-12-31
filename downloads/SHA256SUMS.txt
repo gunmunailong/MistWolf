@@ -7,6 +7,7 @@ d34cfad616c456dc03e2718bb54beb57a82eedd2b6bb85b9742bd68c0f660ee3  downloads/Mist
 8c28245907cce4d81c24ea53dcd2b78fed31fedf153de61e27d185a4d304dd01  downloads/MistWolf-2.3.1-Setup-x64.exe
 3ed3c7c104babc2345e41b74d2553a51422cf4210a68bf08ff76590ee17cd020  downloads/MistWolf-2.4.0-Setup-x64.exe
 a7f4c86641bc5104dd2cbf5d7fa8230480136bc2417903733c56457127903734  downloads/MistWolf-2.4.1-Setup-x64.exe
+3199397aa94ca166d9c57d60c1471746040b9f97a5f835ba821ec859af429fbe  downloads/MistWolf-2.5.0-Setup-x64.exe
 90976438df3a53fca635482647790d8ba3db6db91b980b521dfdac07523b5a6e  downloads/MistWolf-1.0.1.apk
 75b0a90f54a31e0281dc1f2ed7a13a506f15fb0e90107e1d038c0a93171f55ec  downloads/MistWolf-2.0.0.apk
 f0c8f9c2665d7df702d827bd072cfd2a635e23ffd504c9bf7b06b1f8addd27e4  downloads/MistWolf-2.1.0.apk
@@ -16,4 +17,6 @@ f0c8f9c2665d7df702d827bd072cfd2a635e23ffd504c9bf7b06b1f8addd27e4  downloads/Mist
 c13c15a44119963e5e57caf72989691a4c83d335f55b66d5ad9a3f8abf9dad74  downloads/MistWolf-2.3.1.apk
 f2d79dc0495bf46a10f2dff1b738aed6d43839a937f6f8d274146c3333804cdf  downloads/MistWolf-2.4.0.apk
 1723efd85b0f3f2cf3b57a4f29417aad04e87e103699334166fee4c5d38554db  downloads/MistWolf-2.4.1.apk
-688ca0ebb1f76af47554d895e7aed8e21e5779327984109799341997e041196d  index.html
+1647ac8393c8508be071a8a19ca848fd1e8830d476f7441f06b1b5fd829efc4f  downloads/MistWolf-2.5.0.apk
+cae95f0c49f1c6cad0a60ec184bdb3499d7e58da984363b703062009a9b4a56e  downloads/MistWolf-2.5.0-unsigned.ipa
+c2539d1cc176fda496b75fd438831e2bf517a8b9a9e18273a89dce760f6306c0  index.html
