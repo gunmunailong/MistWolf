@@ -16,6 +16,16 @@
     NSURL *page = [NSBundle.mainBundle URLForResource:@"index" withExtension:@"html"];
     [board loadFileURL:page allowingReadAccessToURL:page];
 }
+#if TARGET_OS_SIMULATOR
+- (void)webView:(WKWebView *)view didFinishNavigation:(WKNavigation *)nav {
+    [view evaluateJavaScript:@"document.title" completionHandler:^(id title, NSError *error) {
+        if ([title isEqual:@"MistWolfSmokePassed"]) {
+            NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/smoke-ok"];
+            [@"OK" writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        }
+    }];
+}
+#endif
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView { [webView reload]; }
 - (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)action
         decisionHandler:(void (^)(WKNavigationActionPolicy))reply {

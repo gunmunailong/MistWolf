@@ -20,3 +20,10 @@ jobs:
           name: MistWolf-unsigned
           path: build/*-unsigned.ipa
           if-no-files-found: error
+      - run: bash ios/smoke.sh
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: simulator-debug
+          path: build/failed.png
+          if-no-files-found: ignore
