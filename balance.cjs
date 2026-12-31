@@ -8,6 +8,8 @@ if(!Number.isInteger(n)||n<1)throw Error('Expected number of games')
 vm.runInNewContext(js+`
 render=()=>{}
 let seed=82404
+let metrics
+function record(name,ok){const m=metrics[name]??={attempts:0,removed:0};m.attempts++;if(ok)m.removed++}
 Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 function observer(){
  const living=live(),days=publicDays(g.council.days)
@@ -34,9 +36,19 @@ function observer(){
  const target=sample(voteBest(living,suspicion))
  if(suspicion(target)<.35)g.council.abstain=true
  else tile(target)
+ const hit=!g.council.abstain&&wolf(target),top=voteBest(living,i=>odds[i])
  confirmVote()
+ if(hit){
+  const out=g.verdicts[0],ok=target===out
+  record('all',ok)
+  if(g.round===1)record('firstDay',ok)
+  record(!top.includes(target)?'belowTop':top.length===1?'uniqueTop':'tiedTop',ok)
+ }
 }
 for(const id of Object.keys(votePresets)){
+ if(only&&only!==id)continue
+ seed=82404
+ metrics={}
  let wins=0,days=0,skips=0,votes=0,first=0
  const strategies=[0,0,0,0,0]
  for(let t=0;t<N;t++){
@@ -55,6 +67,6 @@ for(const id of Object.keys(votePresets)){
   }
   if(g.outcome==='win')wins++
  }
- console.log(JSON.stringify({id,N,wins,winPct:+(wins*100/N).toFixed(1),days:+(days/N).toFixed(2),passPct:+(100*skips/votes).toFixed(1),firstMistakePct:+(100*first/N).toFixed(1),strategies}))
+ console.log(JSON.stringify({id,N,wins,winPct:+(wins*100/N).toFixed(1),days:+(days/N).toFixed(2),passPct:+(100*skips/votes).toFixed(1),firstMistakePct:+(100*first/N).toFixed(1),strategies,metrics}))
 }
-`,{N:n,document:root,localStorage:{getItem(){return null}},window:{scrollTo(){}},console})
+`,{N:n,only:process.argv[3],document:root,localStorage:{getItem(){return null}},window:{scrollTo(){}},console})
