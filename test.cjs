@@ -8,6 +8,32 @@ function boot(){
  return code=>vm.runInContext(code,ctx)
 }
 function init(){const run=boot();run(js+'\nconst tap=k=>document.click({target:{closest:()=>({dataset:{do:k}})}});');return run}
+// The selected tab can differ from the saved match. Track the visible screen.
+const theme=init()
+theme(`
+const flags={},chromeTag={}
+document.documentElement={classList:{toggle(k,b){flags[k]=b}}}
+const originalFind=document.querySelector
+document.querySelector=k=>k==='meta[name="theme-color"]'?chromeTag:originalFind(k)
+for(const lang of ['en','zh']){
+ setLanguage(lang)
+ for(const id of Object.keys(modes)){
+  chooseMode(id)
+  assert.equal(flags.assembly,!!modes[id].council)
+  assert.equal(app.innerHTML.includes('delegatePoster'),flags.assembly)
+  assert.equal(chromeTag.content,flags.assembly?'#870f12':'#081321')
+  assert.equal(app.innerHTML.includes('MistWolf'),english)
+ }
+}
+chooseMode('cEasy');start();assert(flags.assembly&&!app.innerHTML.includes('id="moonclip"'))
+tap('home');chooseMode('classic');assert(!flags.assembly)
+tap('resume');assert(flags.assembly)
+tap('home');start();assert(!flags.assembly)
+tap('home');chooseMode('cKing');assert(flags.assembly)
+tap('resume');assert(!flags.assembly&&app.innerHTML.includes('id="moonclip"'))
+`)
+data.clear()
+console.log("OK: bilingual council artwork, theme changes and saved match appearance")
 let run=init()
 run(`assert.equal(mode,'classic');tap('mode:easy');start();tap('home');tap('nightopts');tap('friendly:0');assert(!friendly&&g.friendly);assert.equal(sample([]),null)`)
 run=init()
@@ -467,6 +493,7 @@ while(!g.outcome){
  else if(g.phase===1)toExec()
  else{tap('abstain');if(!c.abstain)tile(live()[0]);tap('vote')}
 }
+assert(app.innerHTML.includes('delegatePoster'))
 assert(app.innerHTML.includes('角色揭晓')&&app.innerHTML.includes('狼王威胁排名'))
 assert(app.innerHTML.includes('逐人投票与排行'));tap('ok')
 `)

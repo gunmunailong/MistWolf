@@ -19,7 +19,7 @@ extern long long ShellExecuteW(P,S,S,S,S,int);
 extern int UrlCreateFromPathW(S,W*,U*,U);
 extern const unsigned char html[],htmlEnd[],ico[],icoEnd[];
 static W dir[600],desk[600],menu[600],game[600],icon[600],target[600],args[2048],url[1900],tmp[700];
-static const W title[]=L"雾夜狼踪  2.4.0";
+static const W title[]=L"雾夜狼踪  2.4.1";
 static const U cls[]={0x21401,0,0xc0,0x46000000};
 static const U iid[]={0x214f9,0,0xc0,0x46000000};
 static const U persist[]={0x10b,0,0xc0,0x46000000};

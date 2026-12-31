@@ -4,17 +4,21 @@
 
 一款离线数字推理游戏。选择 12 人狼人、16 人感染者或 16 人投票模式，在棋盘上查验、标注和处决。每次查验只告诉你这组人中有几个目标。
 
-## 下载试玩 · v2.4.0
+## 下载试玩 · v2.4.1
 
 | 平台 | 下载 | 使用方法 |
 | --- | --- | --- |
-| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.4.0.apk) | 安装后打开，使用系统 WebView |
-| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.4.0-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
+| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.4.1.apk) | 安装后打开，使用系统 WebView |
+| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.4.1-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
 | 浏览器 | [下载单文件网页版](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/index.html) | 保存到本地，用浏览器打开 |
 
 三种版本都可离线游玩，无需注册。下载游戏请直接点击上表，免去下载整个源码包的步骤。
 
 本版已通过 11,500 局回归模拟、5,000 局投票平衡模拟、安卓包签名与内容校验、Windows 模拟安装测试。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
+
+## 2.4.1 · 民主模式新画面
+
+在主菜单点「民主」，可看到戴黑框眼镜、穿西装、系红领带的狼。菜单、对局、投票记录和复盘采用红金配色，插画已内嵌，可离线使用。其他模式、投票规则和难度保持不变。
 
 ## 2.4.0 · 全过程人民民主
 
@@ -130,7 +134,7 @@ Open **Settings** with the gear at the top left. Choose English, enable dragging
 - 查验、投票和处决阶段可记笔记，点「结束阶段」推进。存活人数不足最低查验要求时自动跳过查验。
 - 12 人棋盘有 6 个颜色组，16 人棋盘有 8 个。每组可涂 1～4 格，可重叠，能填确数或范围。行末可以记数，16 人还可在列底记数。
 - 「标记本次」带入查验结果。点已用颜色再点空颜色，可复制出一组。感染者和移形换影用 R 标出记录轮次，星号提示之后可能有身份变化，原数字保留。编辑时可点「记为本轮」更新日期。
-- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1、2.3.0 和 2.3.1 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
+- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1、2.3.0、2.3.1 和 2.4.0 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
 
 全部对局数据只保存在本地。标题采用 Noto Serif CJK SC 子集，字体许可见 HTML 文件末尾。
 
@@ -145,7 +149,7 @@ python3 windows/build.py
 gcc -fshort-wchar -no-pie -o build/test-setup windows/test-win32.c build/win/setup.o build/win/data.o
 ./build/test-setup
 python3 android/build.py ../mistwolf-private
-java android/Verify.java build/MistWolf-2.4.0.apk index.html
+java android/Verify.java build/MistWolf-2.4.1.apk index.html
 ```
 
 Windows 输出在 build/win 下，当前用户安装，优先通过 Edge 打开本地游戏文件，没有检测到 Edge 时交给默认浏览器。再次打开安装包可更新或卸载。安装包没有商业代码签名。测试程序使用模拟的 Win32 调用，发布前仍需在 Windows 验收。
