@@ -8,7 +8,7 @@ app=build/ios/Payload/MistWolf.app
 mkdir -p "$app"
 cp index.html "$app/"
 xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=16.0 -fobjc-arc -Os ios/main.m \
- -framework UIKit -framework Foundation -framework WebKit -o "$app/MistWolf"
+ -framework CoreGraphics -framework UIKit -framework Foundation -framework WebKit -o "$app/MistWolf"
 for size in 120 152 167 180; do
  sips -z "$size" "$size" icon.png --out "$app/Icon$size.png" >/dev/null
 done
