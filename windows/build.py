@@ -23,7 +23,7 @@ Path('index.html').write_bytes((root/'index.html').read_bytes())
 Path('data.s').write_text('.section .rdata,"a"\n.global html,htmlEnd,ico,icoEnd\nhtml:\n.incbin "index.html"\nhtmlEnd:\nico:\n.incbin "icon.ico"\nicoEnd:\n')
 run('gcc','-c','data.s')
 run('gcc','-c',root/'windows/setup.c','-mabi=ms','-ffreestanding','-fshort-wchar','-mno-red-zone','-fpie','-Os','-fno-ident','-fno-asynchronous-unwind-tables','-fno-stack-protector','-fno-merge-constants','-Wall','-Wextra','-Werror')
-manifest=b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?><assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><assemblyIdentity version="2.5.0.0" processorArchitecture="amd64" name="MistWolf.Setup" type="win32"/><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo></assembly>'''
+manifest=b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?><assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><assemblyIdentity version="2.6.0.0" processorArchitecture="amd64" name="MistWolf.Setup" type="win32"/><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo></assembly>'''
 def resources(rva):
  data=bytearray(16+3*8+3*64)
  def directory(start,entries):
@@ -36,7 +36,7 @@ def resources(rva):
   data[p+48:p+64]=pack('<IIII',rva+len(data),len(b),0,0)
   data.extend(b);data.extend(bytes(-len(data)%4))
  return data
-out='MistWolf-2.5.0-Setup-x64.exe'
+out='MistWolf-2.6.0-Setup-x64.exe'
 rva=0
 for _ in range(2):
  Path('rc').write_bytes(resources(rva))
