@@ -1,13 +1,16 @@
-// node balance.cjs [games per preset] [cEasy|cNormal|cHard|cExpert|cKing|all] [style|all]
+// node balance.cjs [games per preset] [cEasy|cNormal|cHard|cExpert|cKing|all] [style|all] [open|secret]
 // The observer sees public evidence only. Private state is read after voting for metrics.
 const fs=require('node:fs'),vm=require('node:vm')
 const js=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]
 const root={addEventListener(){},querySelector(){return {addEventListener(){}}}}
 const n=Number(process.argv[2]||500),only=process.argv[3]||'all',style=process.argv[4]||'standard'
+const format=process.argv[5]||'open'
+if(!['open','secret'].includes(format))throw Error('Invalid ballot mode')
 const styles=['standard','bold','careful','random']
 if(!Number.isInteger(n)||n<1||!['all',...styles].includes(style))throw Error('Invalid parameters')
 vm.runInNewContext(js+`
 render=()=>{}
+secretPref=format==='secret'
 if(only!=='all'&&!votePresets[only])throw Error('Unknown preset')
 let seed=82404,metrics,times
 const measure=fn=>(...args)=>{
@@ -47,13 +50,13 @@ function observer(style){
  const prior=days.filter(d=>d.ballots).slice(-2)
  const suspicion=i=>odds[i]+(odds[i]>0&&odds[i]<1&&prior.length===2&&
   living.filter(j=>prior.every(d=>d.ballots[i]&&d.ballots[j]===d.ballots[i])).length>=3 ? .15 : 0)
- if(g.round%2)g.council.delegate=style==='random'?sample(living):sample(voteBest(living,i=>-odds[i]))
+ if(g.round%2&&!voteDay().polls?.length)g.council.delegate=style==='random'?sample(living):sample(voteBest(living,i=>-odds[i]))
  const target=style==='random'?sample(living):focus||sample(voteBest(living,style==='standard'?suspicion:i=>odds[i]))
  if(style==='careful'&&odds[target]<.7||style==='standard'&&suspicion(target)<.35)g.council.abstain=true
  else tile(target)
  const passed=g.council.abstain
  confirmVote()
- const d=voteDay(),out=g.verdicts[0],pack=living.filter(wolf)
+ const d=voteDay(),out=secretPref?d.polls.at(-1).expelled:g.verdicts[0],pack=living.filter(wolf)
  if(!passed&&wolf(target)){
   record('all',target===out)
   if(g.round===1)record('firstDay',target===out)
@@ -61,7 +64,7 @@ function observer(style){
  }
  if(certain.length>=2){
   const sages=living.filter(i=>g.council.roles[i]===1)
-  if(sages.length>=2)record('consensus',sages.every(i=>d.ballots[i]===focus))
+  if(!secretPref&&sages.length>=2)record('consensus',sages.every(i=>d.ballots[i]===focus))
   record('multiWolfOut',!!out&&wolf(out))
   record('multiMistake',!!out&&!wolf(out))
  }
@@ -71,8 +74,8 @@ function observer(style){
   record('repeatBloc',repeated)
   if(!certain.length)record('repeatHidden',repeated)
  }
- for(const r of d.ranks)record('guess',r.guess.indexOf(Math.max(...r.guess))+1===g.council.roles[r.id])
- return {allKnown:certain.length===pack.length,allFour:certain.length===4}
+ if(!secretPref)for(const r of d.ranks)record('guess',r.guess.indexOf(Math.max(...r.guess))+1===g.council.roles[r.id])
+ return {allKnown:certain.length===pack.length,allFour:certain.length===4,out}
 }
 for(const player of styles)for(const id of Object.keys(votePresets)){
  if(style!=='all'&&style!==player||only!=='all'&&only!==id)continue
@@ -88,12 +91,16 @@ for(const player of styles)for(const id of Object.keys(votePresets)){
    tile(live()[0]);days++
    if(g.outcome)break
    next();if(g.done)next()
-   const info=observer(player);votes++
-   known||=info.allKnown;four||=info.allFour;early||=info.allFour&&g.round<=3
-   if(!g.done)throw Error('Ballot failed')
-   if(!g.verdicts.length)skips++
-   if(g.round===1&&g.verdicts.length&&!wolf(g.verdicts[0]))first++
-   strategies[voteDay().kind]++;next()
+   do{
+    const info=observer(player);votes++
+    known||=info.allKnown;four||=info.allFour;early||=info.allFour&&g.round<=3
+    if(!g.done&&(!secretPref||!info.out||!wolf(info.out)))throw Error('Ballot failed')
+    if(!info.out)skips++
+    if(g.round===1&&info.out&&!wolf(info.out))first++
+    if(!secretPref)strategies[voteDay().kind]++
+   }while(!g.done&&!g.outcome)
+   if(secretPref)record('chain',voteDay().polls.length>1)
+   next()
   }
   const won=g.outcome==='win'
   if(known)record('allRemainingKnownWin',won)
@@ -103,8 +110,8 @@ for(const player of styles)for(const id of Object.keys(votePresets)){
  }
  for(const m of Object.values(metrics))m.pct=+(m.hits*100/m.attempts).toFixed(1)
  times.sort((a,b)=>a-b)
- console.log(JSON.stringify({id,player,N,wins,winPct:+(100*wins/N).toFixed(1),days:+(days/N).toFixed(2),
-  passPct:+(100*skips/votes).toFixed(1),firstMistakePct:+(100*first/N).toFixed(1),strategies,
+ console.log(JSON.stringify({id,player,format,N,wins,winPct:+(100*wins/N).toFixed(1),days:+(days/N).toFixed(2),
+  passPct:+(100*skips/votes).toFixed(1),firstMistakePct:+(100*first/N).toFixed(1),strategies:secretPref?undefined:strategies,
   p95ms:+times[Math.floor(times.length*.95)].toFixed(2),metrics}))
 }
-`,{N:n,only,style,styles,performance,document:root,localStorage:{getItem(){return null}},window:{scrollTo(){}},console})
+`,{N:n,only,format,style,styles,performance,document:root,localStorage:{getItem(){return null}},window:{scrollTo(){}},console})

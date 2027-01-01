@@ -624,6 +624,104 @@ for(const size of [2,3,4]){
 `)
 console.log('OK: 2.6 consensus, private knowledge, replay estimates, independent policies, exact posterior and flexible scans')
 
+// A secret election stores only totals, public eliminations and the player's own vote.
+data.clear();run=init()
+run(`
+tap('family:3');tap('ballotMode:secret');tap('mode:cKing')
+assert.deepEqual(councilConfig('cKing'),[2,3,7,4])
+tap('mode:cCustom');customVote=[12,0,0,1];start()
+assert(secretVote());tile(1);next()
+const team=sorted(g.wolves),first=team[0]
+team.forEach(tile)
+tap('notes');tap('person:'+first);tap('sideTag:1');tap('roleTag:2');tap('saveTag')
+assert.deepEqual(g.council.tags[first],[1,2]);assert.equal(seatTag(first).short,'狼·蠢');assert(cell(first).includes('已选'))
+assert.deepEqual(sorted(g.selected),team)
+tap('color:0');ids.forEach(tile);assert.equal(paint.ids.length,16)
+tap('guess:1');tap('inknum:4');tap('saveink')
+assert(validSave(g));assert.equal(inkText(g.marks[0]),'4?')
+tap('color:1');live().slice(0,6).forEach(tile);tap('inkkind:range');tap('inknum:1');tap('inknum:2')
+tap('invertInk');assert.equal(paint.ids.length,9);assert.equal(inkText(paint),'2–3');tap('cancelink')
+scan();next();tap('appoint');tile(first);tile(first);tap('vote')
+assert(!g.done&&g.phase===2&&g.round===1&&validSave(g))
+assert.deepEqual(g.verdicts,[first]);assert.equal(inkText(g.marks[0]),'3?')
+assert.equal(voteDay().polls[0].sums.reduce((a,b)=>a+b),34)
+assert.equal(voteDay().rep,first);assert(!voteDay().ballots);assert(!voteDay().ratings)
+assert(!JSON.stringify(publicDays(g.council.days)).match(/mine|ballots|ratings|tags|rep|roles/))
+assert(!rollTable().includes('rollTable'));assert(!rollTable().includes('同票矩阵'))
+tap('appoint');assert(!assigning)
+const firstSave=JSON.stringify(g)
+tap('end');tap('vote');assert.equal(JSON.stringify(g),firstSave)
+for(const change of [
+ s=>s.council.days[0].polls[0].sums[0]++,
+ s=>s.council.days[0].polls[0].side='好人',
+ s=>s.council.days[0].polls[0].ballots=[],
+ s=>s.council.days[0].ballots=[],
+ s=>s.done=true,s=>s.council.tags[first][1]=44,
+ s=>s.verdicts=[],s=>s.marks[0].num=7,s=>s.marks[0].guess='bad'
+]){
+ const t=JSON.parse(firstSave);change(t);assert(!validSave(t))
+}
+tap('home');tap('ballotMode:open');assert.deepEqual(councilConfig('cKing'),[4,4,4,4])
+`)
+run=init()
+run(`
+tap('resume');assert(!secretPref&&secretVote()&&validSave(g));assert.equal(g.verdicts.length,1)
+const day=voteDay(),scanBefore=day.scan
+for(let i=1;i<4;i++){
+ const pick=sorted(foes())[0]
+ tile(pick);confirmVote()
+ assert.equal(day.polls.length,i+1)
+ assert.equal(day.polls[i].sums.reduce((a,b)=>a+b),2*(15-i)+3)
+ assert.equal(g.round,1);assert.equal(day.scan,scanBefore)
+ if(i<3)assert(validSave(g)&&!g.done)
+}
+assert(g.outcome==='win'&&app.innerHTML.includes('匿名投票与排行'))
+assert(!app.innerHTML.includes('逐人投票')&&!app.innerHTML.includes('贤者选票'))
+tap('ok')
+const pairA=Array(17).fill(null),pairB=pairA.slice()
+pairA[1]=pairB[1]=pairA[2]=pairB[2]=5
+assert.deepEqual(agreements([{ballots:pairA},{ballots:pairB}],1,2),{count:2,both:2})
+assert.deepEqual(agreements([{ballots:pairA},{ballots:pairB}],2,3),{count:0,both:0})
+mode='cEasy';start();tile(1);next()
+g.council.days=[{ballots:pairA},{ballots:pairB}]
+tap('roll');assert(modal.innerHTML.includes('同票矩阵'));tap('person:1');tap('coalition:1')
+assert(paint.guess);assert.deepEqual(paint.ids,[1,2]);tap('cancelink')
+`)
+data.clear();run=init()
+run(`
+secretPref=true;mode='cHard'
+for(const cause of ['villager','abstain','tie']){
+ start();tile(1);next();live().slice(0,2).forEach(tile);scan();next()
+ const target=live().find(i=>!wolf(i))
+ const force=(a,b=0)=>{councilEngine.vote=()=>{
+  const ballots=Array(17).fill(null)
+  for(const i of live())ballots[i]=i===a?0:a
+  if(b){
+   const rest=live().filter(i=>i!==a&&i!==b)
+   ballots[a]=b;ballots[b]=a
+   rest.forEach((i,k)=>ballots[i]=k<6?a:k<12?b:0)
+  }
+  return {ballots}
+ }}
+ const wolfSeat=foes()[0];force(wolfSeat);tile(wolfSeat);confirmVote()
+ assert(!g.done&&validSave(g))
+ const two=live().filter(i=>i!==target)
+ if(cause==='tie'){
+  tap('appoint');assert(!assigning)
+  force(target,two[0])
+  // Fourteen voters plus a single 1.5 vote allow an integer tie above the player's abstention.
+  tap('abstain')
+ }else if(cause==='abstain'){force(0);tap('abstain')}
+ else{force(target);tile(target)}
+ confirmVote()
+ const result=rankTotals(voteDay().polls[1].sums)
+ assert.equal(result.tied,cause==='tie')
+ assert.equal(result.out,cause==='villager'?target:0)
+ assert(g.done&&validSave(g));next();assert(g.round===2&&g.phase===0&&validSave(g))
+}
+`)
+console.log('OK: anonymous totals, chained wins, stop conditions, resume, delegate expiry and private notes')
+
 data.clear();run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(mode of Object.keys(modes))for(friendly of [true,false])for(let t=0;t<250;t++){

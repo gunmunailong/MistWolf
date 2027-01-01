@@ -24,7 +24,7 @@ function makeWolves(facts,model){
  }
  // A pair repeats a visible alliance only if both vote together again.
  function exposure(v,pack,targets){
-  if(pack.length<2)return 0
+  if(pack.length<2||v.days.some(d=>d.polls))return 0
   const history=v.days.filter(d=>d.ballots).slice(-3)
   let cost=0
   for(let k=0;k<pack.length;k++)for(let j=0;j<k;j++){

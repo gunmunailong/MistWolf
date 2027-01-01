@@ -4,20 +4,49 @@
 
 一款离线数字推理游戏。选择 12 人狼人、16 人感染者或 16 人投票模式，在棋盘上查验、标注和处决。每次查验只告诉你这组人中有几个目标。
 
-## 下载试玩 · v2.6.0
+## 下载试玩 · v2.7.0
 
 | 平台 | 下载 | 使用方法 |
 | --- | --- | --- |
-| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.6.0.apk) | 安装后打开，使用系统 WebView |
-| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.6.0-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
-| iPhone 和 iPad · iOS 16+ | [未签名 IPA](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.6.0-unsigned.ipa) | 供开发者签名使用，不能直接安装。见下方苹果构建说明 |
+| 安卓 8.0 及以上 | [下载 APK](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.7.0.apk) | 安装后打开，使用系统 WebView |
+| Windows 64 位 | [下载安装包](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.7.0-Setup-x64.exe) | 双击安装，再次运行可更新或卸载 |
+| iPhone 和 iPad · iOS 16+ | [未签名 IPA](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/downloads/MistWolf-2.7.0-unsigned.ipa) | 供开发者签名使用，不能直接安装。见下方苹果构建说明 |
 | 浏览器 | [下载单文件网页版](https://github.com/gunmunailong/MistWolf/raw/refs/heads/main/index.html) | 保存到本地，用浏览器打开 |
 
 各版本的游戏内容都在本地，游玩无需注册。下载游戏请直接点击上表，免去下载整个源码包的步骤。
 
-本版已通过 11,500 局回归模拟、9,500 局投票平衡模拟、安卓包签名与内容校验、Windows 模拟安装测试和 [iPhone 模拟器投票测试](https://github.com/gunmunailong/MistWolf/actions/runs/52957969864)。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
+本版已通过 11,500 局回归模拟、900 局匿名流程测试、5,000 局匿名平衡模拟、安卓包签名与内容校验、Windows 模拟安装测试和 [iPhone 模拟器投票测试](https://github.com/gunmunailong/MistWolf/actions/runs/53123824713)。尚未完成真机安装和画面验收。Windows 安装包未签名，安卓包使用项目自签名证书。[查看 SHA-256 校验值](downloads/SHA256SUMS.txt) · [反馈问题](https://github.com/gunmunailong/MistWolf/issues)
 
-## 2.6.0 · 全过程人民民主
+## 2.7.0 · 匿名连投与推理标注
+
+进入「民主」，选择 **公开投票** 或 **匿名连投**，再选难度或自定义阵容。选择保存在当前设备。新玩法需要新开一局，续玩沿用存档中的投票规则。
+
+### 匿名连投
+
+- 每晚一名好人死亡，白天只查验一次，选择 2～4 名存活者。死者阵营和查验结果公开。
+- 每次由玩家和所有存活者重新投票。玩家有 1.5 票，各角色有 1 票，不能自投。**票出狼就立即再投**，期间不经过夜晚，也不再查验。最后一只狼出局即胜。票出好人、最高票并列或弃票领先时停止，当天仍可标注。好人全灭即负。
+- 先进代表在当天首票提交前指定，当天存活期间每次投票或弃票都算 1.5 票。出局后不补选。用后隔一天才能再指定。当天首轮没有指定，连投时也不能追加。
+- 投票记录按天列出每次得票、弃票总数、出局阵营和你自己的选择。其他人的逐人选票在计票后立即丢弃，存档和复盘均不保存。半票权重可能让你推断出代表的投向。
+- 角色看不到个人票向、玩家的代表选择和私人标注。贤者按公开确定的狼、累计得票、上次得票和编号协调。狼王依靠公开查验、阵容人数和模拟票型做决策。连投会更新所有存活席位和已知阵营。
+
+| 难度 | 贤者 / 蠢民 / 刁民 | 狼队 | 模拟好人胜率 |
+| --- | --- | --- | ---: |
+| 简单 | 3 / 3 / 6 | 笨狼 | 98.5% |
+| 普通 | 2 / 3 / 7 | 普通狼 | 87.2% |
+| 困难 | 3 / 2 / 7 | 聪明狼 | 66.5% |
+| 专家 | 2 / 2 / 8 | 聪明狼 | 50.8% |
+| 地狱 | 2 / 3 / 7 | 狼王 | 26.6% |
+
+每档 1,000 局，可用 `node balance.cjs 1000 all standard secret` 复测。模拟玩家从 12 个候选组选择查验对象，优先跟随公开共识，否则选择狼概率最高者，低于 35% 时弃票。奇数日首票前给低嫌疑目标加权。真人表现会随玩法变化。
+
+### 民主模式专用标注
+
+- **颜色组**支持 1～16 格，仍有 A～H 八组。选择「线索」用实线记录，选择「推测」加虚线和问号，两种都能填写 0～4 的确数或范围。组别可重叠。
+- **存活补集**把正在编辑的组换成组外所有存活者。在阵营公开并开启自动递减时，根据剩余狼数推算补集的数量或范围。要同时保留原组，先点原组，再点空颜色复制，最后取补集并保存。
+- **个人标注**可同时标记阵营和角色。在查验或投票阶段长按格子，或点棋盘上方的「个人标注」。拖动格子时标注跟随编号。已选的查验或投票目标仍然保留。
+- **公开投票**的记录中点投票人编号，可以查看弃票、投中过已知狼或好人的次数，以及与其他人同票的次数。展开同票矩阵查看全局。两人都投了同一个编号才计一次，弃票不计。同票至少两次的关联者可一起导入空颜色组，编辑后再保存。匿名局不提供逐人统计。
+
+## 公开投票 · 2.6.0 规则沿用
 
 主菜单选择「民主」。16 个编号中有 4 只狼，你在棋盘外指挥查验和参与投票。狼全部出局获胜，好人全部出局失败。**新开一局**即可使用新版脚本。2.4.x 和 2.5.0 存档沿用原阵容、固定查验 4 人和各自的身份公开规则。
 
@@ -76,7 +105,7 @@ node balance.cjs 300 all random
 
 公开处决狼或感染者、响指公开清除感染者时，所有涉及的有效行、列、颜色组同时扣减。范围上下限各减相应数量，最低为零，两端相同即合并为确数。与已有数字冲突时提示核对。纯色、已过期线索、身份未公开的出局均不扣减。关闭过期提醒只隐藏提示。原始查验记录始终保留在本局日志中。旧存档若没有行列记录日期，在感染者和移形换影模式中需重新标记后才参与扣减。
 
-Open **Settings** with the gear at the top left. Choose English, enable dragging or auto-fit, and adjust clue counters, stale warnings and motion. Use **Vote** to play the 16-seat election. Scan two to four living seats, then vote or abstain. Sages agree on publicly proven wolves by total votes received, then the previous tally, then the lowest seat number. Abstentions compete with candidates, and ties spare everyone. Your ballot weighs 1.5. A delegate also gets 1.5 for one day. See **Roll call** for public ballots and **Decision timeline** for hidden roles and strategies after the game.
+Open **Settings** with the gear at the top left. Choose English, enable dragging or auto-fit, and adjust clue counters, stale warnings and motion. Use **Vote** to play the 16-seat election. Choose **Open vote** for individual records or **Secret vote** for totals and another ballot whenever a wolf is eliminated. Hold a tile to tag a seat. Groups can cover 1–16 seats. Scan two to four living seats, then vote or abstain. Sages agree on publicly proven wolves by total votes received, then the previous tally, then the lowest seat number. Abstentions compete with candidates, and ties spare everyone. Your ballot weighs 1.5. A delegate also gets 1.5 for one day. In open mode, see **Roll call** for public ballots and **Decision timeline** for hidden roles and strategies after the game.
 
 
 | 棋盘操作 | 效果 |
@@ -157,9 +186,9 @@ Open **Settings** with the gear at the top left. Choose English, enable dragging
 ## 标注与存档
 
 - 查验、投票和处决阶段可记笔记，点「结束阶段」推进。存活人数不足最低查验要求时自动跳过查验。
-- 12 人棋盘有 6 个颜色组，16 人棋盘有 8 个。每组可涂 1～4 格，可重叠，能填确数或范围。行末可以记数，16 人还可在列底记数。
+- 12 人棋盘有 6 个颜色组，16 人棋盘有 8 个。民主模式每组可涂 1～16 格，其他模式为 1～4 格。颜色可重叠，能填确数或范围。行末可以记数，16 人还可在列底记数。
 - 「标记本次」带入查验结果。点已用颜色再点空颜色，可复制出一组。感染者和移形换影用 R 标出记录轮次，星号提示之后可能有身份变化，原数字保留。编辑时可点「记为本轮」更新日期。
-- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1、2.3.0、2.3.1、2.4.0、2.4.1 和 2.5.0 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
+- 自动保存一局进度。兼容 1.0.1、2.0.0、2.1.0、2.2.0、2.2.1、2.3.0、2.3.1、2.4.0、2.4.1、2.5.0 和 2.6.0 的有效存档，旧局沿用原规则，新游戏采用新版规则。安卓沿用原签名，建议直接覆盖安装。Windows 再次运行新版安装包时选择「是」更新。网页版要在相同浏览器、相同存储位置读取进度。本次没有加入评分系统。
 
 全部对局数据只保存在本地。标题采用 Noto Serif CJK SC 子集，字体许可见 HTML 文件末尾。
 
@@ -174,7 +203,7 @@ python3 windows/build.py
 gcc -fshort-wchar -no-pie -o build/test-setup windows/test-win32.c build/win/setup.o build/win/data.o
 ./build/test-setup
 python3 android/build.py ../mistwolf-private
-java android/Verify.java build/MistWolf-2.6.0.apk index.html
+java android/Verify.java build/MistWolf-2.7.0.apk index.html
 ```
 
 Windows 输出在 build/win 下，当前用户安装，优先通过 Edge 打开本地游戏文件，没有检测到 Edge 时交给默认浏览器。再次打开安装包可更新或卸载。安装包没有商业代码签名。测试程序使用模拟的 Win32 调用，发布前仍需在 Windows 验收。
