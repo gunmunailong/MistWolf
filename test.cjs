@@ -482,7 +482,7 @@ next();tile(live()[0]);next();toExec()
 assert(app.innerHTML.includes('data-do="appoint"'))
 const c=g.council,seen=publicDays(c.days)
 assert(seen.every(d=>!('ranks' in d)&&!('ratings' in d)))
-const decide=()=>npcVotes(live(),foes(),publicDays(c.days),c.config[3],c.roles,g.wolves)
+const decide=()=>councilEngine.vote(live(),publicDays(c.days),g.wolves,c.config,c.roles,901)
 const votes=decide()
 tile(live()[0]);g.rows[0]=2;g.marks[0]={ids:[1],num:0}
 assert.deepEqual(decide(),votes)
@@ -532,12 +532,97 @@ assert(!Object.keys(publicDays([d])[0]).some(k=>['roles','ratings','ranks','kind
 next();tile(live()[0]);assert(validSave(g));tap('home')
 mode='cHard';start()
 const old=privateVotePresets.cHard
-g.council=newCouncil(old,g.wolves);delete g.council.open
+g.council=newCouncil(old,g.wolves);delete g.council.open;delete g.council.engine
 assert(hidden());tile(1);next();live().slice(0,4).forEach(tile);scan();next()
 tap('abstain');tap('vote')
 assert(validSave(g)&&!voteDay().side&&!rollTable().includes('sideTag'))
 `)
 console.log('OK: public factions, constrained packs, independent sage analysis, note updates, private 2.4 saves')
+
+
+data.clear();run=init()
+run(`
+const team26=[9,11,15,16],survivors=[2,4,6,7,8,9,10,11,13,14,15,16]
+const roles26=[0,1,1,3,2,1,1,1,1,0,3,0,2,3,3,0,0],cfg26=[6,2,4,3]
+const seats=roster(16),empty26=()=>Array(17).fill(null)
+const before=empty26(),prev=empty26()
+before[0]=11;before[9]=before[11]=12;before[3]=9;before[15]=4
+prev[0]=9;prev[2]=11
+const threeDays=[{victim:1,ballots:before,expelled:12,side:'好人',rep:0},
+ {victim:3,ballots:prev,rep:0},{victim:5,scan:{ids:team26,num:4},ratings:['private'],rep:11}]
+const evidence=councilFacts.view(survivors,threeDays)
+assert.deepEqual(survivors.filter(i=>evidence.odds[i]===1),team26)
+assert.equal(evidence.focus,9) // weighted totals tied, latest vote favors #9
+assert.equal(councilFacts.focus(survivors,evidence.odds,threeDays.slice(0,1)),11)
+assert.equal(councilFacts.focus(survivors.slice().reverse(),evidence.odds,[]),9)
+assert(!('rep' in evidence.days[2])&&!('ratings' in evidence.days[2]))
+assert(Object.isFrozen(evidence.days[0].ballots))
+const partial=councilFacts.view(seats.slice(1),[{victim:1,scan:{ids:[2,3],num:1}}])
+assert.equal(partial.focus,0);assert.equal(partial.own(2)[3],1)
+assert.equal(councilPolicies.sage(partial,2,()=>.5).vote,3)
+const tieSeats=new Set([0,.999].map(p=>councilPolicies.sage(partial,4,()=>p).vote))
+assert.equal(tieSeats.size,2)
+const two=councilFacts.view(seats.slice(1),[{victim:1,scan:{ids:[9,11],num:2}}])
+const mixed=councilFacts.view(seats.slice(2),[{victim:1,scan:{ids:[9,11],num:2}},{victim:2,scan:{ids:[3,4],num:1}}])
+assert.equal(mixed.own(3)[4],1);assert.equal(councilPolicies.sage(mixed,3,()=>.999).vote,9)
+assert.equal(forecastModel.forecast(mixed,3)[0][9],1)
+for(const f of [two,evidence])for(const i of f.alive.filter(j=>f.odds[j]!==1)){
+ const predicted=forecastModel.forecast(f,i)
+ for(let role=0;role<3;role++)assert(Math.abs(predicted[role].reduce((x,y)=>x+y)-1)<1e-10)
+}
+for(let seed=0;seed<1000;seed++){
+ const vote=councilEngine.vote(survivors,threeDays,team26,cfg26,roles26,seed)
+ for(const j of [2,6,7,8])assert.equal(vote.ballots[j],9)
+ assert.equal(vote.focus,9)
+ assert.equal(vote.ballots[0],null)
+ assert.equal(new Set(team26.map(j=>vote.ballots[j])).size,1)
+ for(const j of [2,4,6,7,8,10])assert.equal(councilPolicies.sage(two,j,()=>seed/1000).vote,9)
+}
+// A substitute policy with different randomness cannot alter another faction's draw.
+const teamDays=[{victim:1,scan:{ids:[2,3,9,10],num:1}}]
+const args26=[seats.slice(1),teamDays,team26,[6,2,4,4],roles26,987]
+const original=councilEngine.vote(...args26)
+const quiet=createCouncilEngine(councilFacts,{...councilPolicies,
+ sage:(v,i,r)=>{r();r();return {vote:0,rating:[]}},villager:()=>0})
+const swapped=quiet.vote(...args26)
+for(const i of team26)assert.equal(original.ballots[i],swapped.ballots[i])
+const noPack=createCouncilEngine(councilFacts,{...councilPolicies,
+ wolves:{plan:(v,p,t,c,r)=>{r();r();return {targets:p.map(()=>0),kind:2,tried:0}}}})
+const swappedPack=noPack.vote(...args26)
+for(const i of seats.filter(j=>roles26[j]))assert.equal(swappedPack.ballots[i],original.ballots[i])
+const rolesCopy=roles26.slice();[rolesCopy[2],rolesCopy[4]]=[rolesCopy[4],rolesCopy[2]]
+const changed=councilEngine.vote(...args26.slice(0,4),rolesCopy,987)
+for(const i of team26)assert.equal(changed.ballots[i],original.ballots[i])
+const risk26=councilPolicies.wolves.exposure
+const same=[2,2,2,2],split=[2,4,2,4]
+const riskView={days:[{ballots:before}],odds:Array(17).fill(.25)}
+assert(risk26(riskView,team26,same)>risk26(riskView,team26,split))
+assert.equal(risk26(evidence,team26,same),0)
+assert(risk26(riskView,team26,[2,2,4,4])>risk26(riskView,team26,split))
+// Validate constrained Bayesian marginals against explicit enumeration on a toy roster.
+const w=[[.2,.4,.3],[.9,.3,.1],[.1,.2,.8]]
+const dist=forecastModel.posterior(w,[1,1,1])
+let mass=0,firstSage=0
+for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==j){
+ const product=w[0][i]*w[1][j]*w[2][3-i-j]
+ mass+=product;if(!i)firstSage+=product
+}
+assert(Math.abs(firstSage/mass-dist.marginal[0][0])<1e-12)
+for(const row of dist.marginal)assert.equal(forecastModel.percent(row).reduce((a,b)=>a+b),100)
+for(const counts of [[6,4,2],[0,0,12],[0,12,0],[12,0,0],[1,1,10]]){
+ const posterior=forecastModel.posterior(Array.from({length:12},()=>[.1,.3,.9]),counts)
+ for(let i=0;i<3;i++)assert(Math.abs(posterior.marginal.reduce((a,r)=>a+r[i],0)-counts[i])<1e-8)
+ const sample=posterior.sampleTypes(Math.random)
+ assert.deepEqual([0,1,2].map(k=>sample.filter(x=>x===k).length),counts)
+}
+assert.notDeepEqual(forecastModel.player(partial,[]),forecastModel.player(partial,[{day:{ballots:[0]},odds:partial.odds}]))
+for(const size of [2,3,4]){
+ mode='cHard';start();tile(1);next()
+ live().slice(0,size).forEach(tile);scan();assert(g.done&&validSave(g));assert.equal(voteDay().scan.ids.length,size)
+ next();assert(validSave(g))
+}
+`)
+console.log('OK: 2.6 consensus, private knowledge, replay estimates, independent policies, exact posterior and flexible scans')
 
 data.clear();run=init()
 run(`let seed=823;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)

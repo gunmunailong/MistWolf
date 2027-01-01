@@ -2,8 +2,9 @@
 function makeCouncilFacts({possiblePacks,seatOdds,voteSignals,sageScore,voteBest,tally}){
  const freeze=Object.freeze
  function snapshot(days){
-  return freeze(days.map(({victim,scan,ballots,rep,expelled,side})=>freeze({
+  return freeze(days.map(({victim,scan,ballots,rep,expelled,side,polls})=>freeze({
    victim,scan:scan&&freeze({ids:freeze(scan.ids.slice()),num:scan.num,at:scan.at}),
+   ...(polls?{polls:freeze(polls.map(p=>freeze({sums:freeze(p.sums.slice()),expelled:p.expelled,side:p.side})))}:{}),
    ...(ballots?{ballots:freeze(ballots.slice()),rep,expelled,side}:{})
   })))
  }
@@ -11,8 +12,8 @@ function makeCouncilFacts({possiblePacks,seatOdds,voteSignals,sageScore,voteBest
  function historyRank(active,days){
   const total=Array(17).fill(0)
   let last=total
-  for(const d of days)if(d.ballots){
-   last=tally(d.ballots,d.rep).sums
+  for(const day of days)for(const d of day.polls||[day])if(d.ballots||d.sums){
+   last=d.sums||tally(d.ballots,d.rep).sums
    for(const i of active)total[i]+=last[i]
   }
   return active.map(id=>({id,total:total[id]/2,last:last[id]/2}))
