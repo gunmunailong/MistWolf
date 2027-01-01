@@ -885,6 +885,7 @@ function checkExtra(s,spec,group,int){
 const privateVotePresets={cEasy:[6,4,2,1],cNormal:[3,6,3,2],cHard:[7,4,1,3],cExpert:[5,5,2,3],cKing:[6,4,2,4]}
 const openVotePresets={...privateVotePresets,cEasy:[5,4,3,1],cHard:[6,2,4,3],cExpert:[4,5,3,3]}
 const votePresets={cEasy:[3,3,6,1],cNormal:[2,3,7,2],cHard:[3,2,7,3],cExpert:[2,2,8,3],cKing:[4,4,4,4]}
+const secretPresets={...votePresets,cKing:[2,3,7,4]}
 const publicCouncil=()=>!!g?.council?.open
 const isCouncil=()=>!!current().council
 const voteDay=()=>g.council.days[g.round-1]
@@ -1557,7 +1558,7 @@ function validCouncil(s,all,int,group){
  if(c.tags!==undefined&&(!c.tags||typeof c.tags!=='object'||Array.isArray(c.tags)||!Object.entries(c.tags).every(([k,v])=>
   /^(?:[1-9]|1[0-6])$/.test(k)&&Array.isArray(v)&&v.length===2&&int(v[0],0,5)&&int(v[1],0,3))))return false
  const modern=c.engine===26,min=modern?2:4
- if(s.mode!=='cCustom'&&(modern?votePresets:c.open?openVotePresets:privateVotePresets)[s.mode].join()!==c.config.join())return false
+ if(s.mode!=='cCustom'&&(c.anonymous?secretPresets:modern?votePresets:c.open?openVotePresets:privateVotePresets)[s.mode].join()!==c.config.join())return false
  if(!Array.isArray(c.roles)||c.roles.length!==17||c.roles[0]!==0||!c.roles.every(r=>int(r,0,3)))return false
  for(let i=1;i<=3;i++)if(c.roles.filter(r=>r===i).length!==c.config[i-1])return false
  if(s.wolves.some(i=>c.roles[i]!==0)||typeof c.abstain!=='boolean'||!int(c.delegate,0,16))return false
@@ -3036,7 +3037,7 @@ try{
  const config=JSON.parse(localStorage.getItem(key+'.cCustom'))
  if(isConfig(config))customVote=config
 }catch{}
-const councilConfig=id=>votePresets[id]||customVote
+const councilConfig=id=>(secretPref?secretPresets:votePresets)[id]||customVote
 const brainName=n=>tr(['','笨狼','普通狼','聪明狼','狼王'][n],['','Brute','Hunter','Tactician','Alpha'][n])
 const revealedSide=i=>!i||!publicCouncil()||!g.dead[i]?'':g.dead[i]==='狼'?tr('狼','Wolf'):tr('好人','Villager')
 const factionTag=i=>revealedSide(i)?'<small class="sideTag '+(g.dead[i]==='狼'?'bad':'')+'">'+revealedSide(i)+'</small>':''
@@ -3069,7 +3070,7 @@ function voteRules(){
   <h3>${tr('每晚一刀 · 白天查验一次','One attack · One scan')}</h3><p>${tr('每晚一名好人出局。白天查验 2～4 人，公开狼数。你在棋盘外，消灭全部狼获胜，好人全灭失败。','Wolves kill one villager each night. Scan 2–4 living seats each day. Everyone sees the wolf count. You play outside the board. Eliminate all wolves before all villagers die.')}</p>
   <h3>${tr('投出狼就继续','Eliminate a wolf to vote again')}</h3><p>${tr('你有 1.5 票，每名存活者有 1 票，不能自投。票决公开出局者阵营。投出狼后，幸存者在同一天重新投票，不重复查验。误杀好人、最高票并列或弃票领先时结束当天投票。','You have 1.5 votes. Each survivor casts one vote and cannot vote for themselves. The eliminated faction is revealed. A wolf elimination triggers another vote with survivors, without a new scan or night. A villager elimination, tie for first or abstention win ends voting for the day.')}</p>
   <h3>${tr('先进代表','Delegate')}</h3><p>${tr('每天首票确认前可指定一名代表。代表当天每次投票或弃票均算 1.5 票，出局后不补选。用后隔一天可再次指定。','Choose a delegate before the first ballot of the day. Their vote or abstention weighs 1.5 for the day while alive. No replacement. Skip one day before using it again.')}</p>
-  <h3>${tr('只公布得票','Totals only')}</h3><p>${tr('你能回看自己的选择。其他人的选票不留档，AI 也看不到。贤者对公开确定的狼按累计得票、上次得票、编号从小到大依次决胜。','You can review your own vote. Other individual ballots are discarded and hidden from AI. Sages choose among proven wolves by highest total votes received, last tally, then lowest number.')}</p>
+  <h3>${tr('只公布得票','Totals only')}</h3><p>${tr('你能回看自己的选择。其他人的选票不留档，AI 也看不到。半票有时会透露代表投向。贤者对公开确定的狼按累计得票、上次得票、编号从小到大依次决胜。','You can review your own vote. Other individual ballots are discarded and hidden from AI. Half votes may give away the delegate’s choice. Sages choose among proven wolves by highest total votes received, last tally, then lowest number.')}</p>
   ${btn('close','知道了','gold end')}`)
  }
  const c=ingame?g.council.config:councilConfig(mode),open=!ingame||publicCouncil(),modern=!ingame||g.council.engine===26
